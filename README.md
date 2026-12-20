@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Nine instruments
+## Ten instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -19,6 +19,9 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Murus Paradisi — The Wall of Paradise** | The wall of the coincidence of opposites marks the boundary of ordinary reason (*The Vision of God*, 9–11). | A modern 4D hypercube projected into 3D and then 2D. Rotation transforms apparent inside and outside. Cusa did not describe tesseracts. |
 | **Nexus Infinitus — The Everywhere Machine** | A speculative extension of the decentered cosmos and limits of representation, not a historical Cusan diagram. | Periodic 3D lattice with a 4D hypercube projected at each site; synchronized or staggered rotations, continuous traversal, optional spatial connections, and depth-clipped perspective. |
 | **Visio Dei — The Impossible Witness** | The all-seeing icon exercise in *The Vision of God*, preface and first chapter (see [Stanford Encyclopedia of Philosophy, §2.3.1](https://plato.stanford.edu/entries/cusanus/#IcoWal)). | One sculptural surface with two independently prescribed silhouettes at orthogonal viewing angles. |
+| **Quodlibet in Quolibet — The Universe Inside the Universe** | Cusa’s account of each thing containing the universe in its own contracted way (*On Learned Ignorance*, II.5). | A recursively replicated cell family and continuous zoom around the fixed point of a selected similarity transformation. |
+
+**Quodlibet in Quolibet:** descend through a scale-periodic hierarchy. The selected child transformation is `T(z)=r exp(iθ) z + d`, with fixed point `P=d/(1-r exp(iθ))`. The renderer draws a finite ladder of ancestors and their off-axis descendants. At a scale crossing the indices reassign without replacing the geometry. A pixel cutoff, a finite ancestor window, and a 1,500-cell budget keep detail bounded; the finite approximation is not a literal infinity. Circle cells fit within their circumscribed parents; alternate contours stylize those same cells and may visually overlap.
 
 **Visio Dei:** choose Witness A or B for exact, level orthographic views; drag or turn on automatic orbit to see the same solid between them. For an elliptical cross-section with radii `rx(y)` and `rz(y)`, the apparent half-width at yaw `a` is `sqrt((rx cos a)^2 + (rz sin a)^2)`. Thus at 0° the width is `rx`; at 90° it is `rz`. Twisting the filaments leaves the profiles unchanged. The outline is only drawn for level views. This artwork is not a recreation of the icon.
 

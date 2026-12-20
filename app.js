@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: nine geometrical meditations, not interchangeable effects.
+/* Cusan Theology: ten geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -54,7 +54,12 @@ const modes=[
   history:'In The Vision of God, Cusa asks monks to move around an icon whose gaze appears directed toward each observer. The exercise uses different viewpoints to contemplate a vision beyond any single human standpoint.',
   art:'An elliptic cross-section sculpture has two independently prescribed orthographic silhouettes. Witness A and Witness B look at the very same solid from perpendicular angles. Rotate between them to discover the connecting geometry. This is our modern optical experiment, not Cusa’s original icon.',
   icon:'<path d="M2 20Q20 1 38 20Q20 39 2 20Z"/><circle cx="20" cy="20" r="8"/><path d="M20 12 26.9 24H13.1Z"/>',
-  params:[param('pair','Silhouette pairing',0,3,1,0,v=>witnessPairs[v].name),param('view','Witness angle',0,360,1,0,v=>v+'°'),param('orbit','Automatic orbit',0,100,1,38),param('rings','Cross-section rings',4,64,1,32),param('ribs','Longitudinal ribs',4,48,1,28),param('torsion','Twisting filaments',0,100,1,32),param('outline','Silhouette luminosity',0,100,1,65)]}
+  params:[param('pair','Silhouette pairing',0,3,1,0,v=>witnessPairs[v].name),param('view','Witness angle',0,360,1,0,v=>v+'°'),param('orbit','Automatic orbit',0,100,1,38),param('rings','Cross-section rings',4,64,1,32),param('ribs','Longitudinal ribs',4,48,1,28),param('torsion','Twisting filaments',0,100,1,32),param('outline','Silhouette luminosity',0,100,1,65)]},
+ {id:'quod',name:'Quodlibet in Quolibet',short:'All in all',ref:'De docta ignorantia · II.5',title:'The Universe Inside the Universe',subtitle:'Descend through the same structure at every scale.',
+  history:'Cusa argues that the universe is present in each created thing according to its own finite way of being. His “each thing in each thing” is a metaphysical account of contraction, not a theory of fractals.',
+  art:'Every cell contains a rotated, scaled copy of the same family of cells. The observer descends along the fixed point of one similarity transformation. At each scale crossing the ancestor and descendant hierarchy reindexes, so there is no jump back to a separate image. The browser draws only a finite visible neighborhood.',
+  icon:'<circle cx="20" cy="20" r="18"/><circle cx="20" cy="10" r="7"/><circle cx="29" cy="23" r="7"/><circle cx="11" cy="23" r="7"/><circle cx="20" cy="7" r="2.5"/><circle cx="27" cy="22" r="2.5"/><circle cx="10" cy="24" r="2.5"/>',
+  params:[param('branches','Copies per cell',3,7,1,5),param('ratio','Contraction ratio',20,44,1,36),param('spacing','Orbital separation',40,98,1,86),param('twist','Inherited rotation',0,180,1,42,v=>v+'°'),param('descent','Scale phase',0,100,1,28,v=>v+'%'),param('flow','Continuous descent',0,100,1,47),param('form','Cell contour',0,3,1,0,v=>['Circles','Hexagons','Star shells','Rosettes'][v]),param('veins','Connection filaments',0,100,1,38)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -234,7 +239,77 @@ function visio(t){
  const aligned=Math.abs(deg-Math.round(deg/90)*90)<.6&&Math.abs(pitch)<.006;
  return aligned?'WITNESS '+(axis%2?'B · '+pair.b:'A · '+pair.a):'ONE SOLID · '+deg.toFixed(1)+'° VIEW';
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio};
+
+// Fixed-point zoom through a self-similar tree, with a scale-periodic ancestor ladder.
+// T0(z) = ratio * exp(i*twist) * z + distance, fixed point P = distance/(1-ratio*exp(i*twist)).
+function quod(t){
+ const ratio=s.ratio/100,twist=s.twist*Math.PI/180,B=s.branches,dist=(1-ratio)*s.spacing/100;
+ const c=Math.cos(twist),v=Math.sin(twist),den=(1-ratio*c)**2+(ratio*v)**2;
+ const P=[dist*(1-ratio*c)/den,dist*ratio*v/den],logStep=Math.log(1/ratio);
+ const phase=((s.descent/100+t*s.flow/100*.24)%1+1)%1;
+ const minPx=1.65*dpr,maxPx=Math.max(w,h)*5.5,ox=centerX,oy=centerY+Math.sin(s.pitch)*h*.22;
+ const lim=1500,levels=Array.from({length:32},()=>[]),groups=Array.from({length:4},()=>Array.from({length:16},()=>[]));
+ const spokes=Array.from({length:16},()=>[]);let count=0,limited=false;
+ const footprint=(x,y,r)=>r>=minPx&&x+r>=0&&x-r<=w&&y+r>=0&&y-r<=h;
+ const child=(node,j)=>{let angle=node.a+j/B*TAU;return {x:node.x+node.r*dist*Math.cos(angle),y:node.y-node.r*dist*Math.sin(angle),r:node.r*ratio,a:angle+twist,opacity:node.opacity}};
+ function enqueue(node){if(footprint(node.x,node.y,node.r)){const i=clamp(Math.floor(Math.log2(node.r)),0,31);levels[i].push(node)}}
+ function add(node){
+   if(!footprint(node.x,node.y,node.r)||node.opacity<.015)return;
+   if(count>=lim){limited=true;return}
+   count++;
+   let hue=(Math.log(node.r/scale)/logStep*.27+.12*Math.sin(node.a)+.45)%1;hue=(hue+1)%1;
+   let index=clamp(Math.floor(hue*16),0,15),fade=clamp((node.r/minPx-1)/1.7,0,1)*node.opacity;
+   if(fade<.025)return;
+   groups[clamp(Math.ceil(fade*4)-1,0,3)][index].push(node);
+   if(s.veins>0&&node.r>9*dpr&&node.r<Math.max(w,h)*1.2){for(let j=0;j<B;j++){let p=child(node,j);spokes[index].push([node.x,node.y,p.x,p.y,fade])}}
+ }
+ // The exponent reindexes at phase=1: position, rotation, and color match phase=0.
+ const lo=Math.ceil(Math.log(minPx/scale)/logStep-phase),hi=Math.floor(Math.log(maxPx/scale)/logStep-phase);
+ for(let k=lo;k<=hi;k++){
+   let exp=k+phase,r=scale*Math.exp(exp*logStep),angle=s.yaw-exp*twist,ca=Math.cos(angle),sa=Math.sin(angle);
+   let upper=clamp((maxPx-r)/(maxPx*.65),0,1);
+   const node={x:ox-r*(P[0]*ca-P[1]*sa),y:oy+r*(P[0]*sa+P[1]*ca),r,a:angle,opacity:upper};
+   add(node);
+   // Child zero is the next smaller ancestor-ladder node; only expand the other branches.
+   if(upper>.015)for(let j=1;j<B;j++)enqueue(child(node,j));
+ }
+ // Largest visible copies first. This bounds detail while preserving the primary structure.
+ for(let l=31;l>=0;l--){
+   for(let i=0;i<levels[l].length;i++){
+     const node=levels[l][i];
+     if(count>=lim){limited=true;break}
+     add(node);
+     if(node.r*ratio>=minPx)for(let j=0;j<B;j++)enqueue(child(node,j));
+   }
+   if(limited)break;
+ }
+ function contour(p){
+   const {x,y,r,a}=p;
+   if(s.form===0||r<4*dpr){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU);return}
+   const n=s.form===1?6:s.form===2?12:36;
+   for(let j=0;j<=n;j++){
+     let angle=j/n*TAU,rad=s.form===2?(j%2?.56:1):s.form===3?.72+.28*Math.cos(angle*3):1;
+     const px=x+r*rad*Math.cos(angle+a),py=y-r*rad*Math.sin(angle+a);
+     if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+   }
+ }
+ const glow=.35+.65*s.glow/100;
+ for(let i=0;i<16;i++)if(spokes[i].length){
+   // Only the larger-scale cells get filaments; individual segments fade at cutoffs.
+   ctx.strokeStyle=color(i/16);ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.60);
+   for(let f=0;f<4;f++){const bucket=spokes[i].filter(p=>clamp(Math.ceil(p[4]*4)-1,0,3)===f);
+     if(!bucket.length)continue;ctx.beginPath();for(const p of bucket){ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);}
+     ctx.globalAlpha=s.veins/100*.25*glow*(f+1)/4;ctx.stroke();
+   }
+ }
+ for(let f=0;f<4;f++)for(let i=0;i<16;i++)if(groups[f][i].length){
+   ctx.beginPath();for(const p of groups[f][i])contour(p);
+   ctx.strokeStyle=color(i/16);ctx.globalAlpha=glow*(.15+.55*(f+1)/4);
+   ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*(.70+.16*f));ctx.stroke();
+ }
+ ctx.globalAlpha=1;return count+' CELLS · SCALE '+(Math.exp(phase*logStep)).toFixed(2)+'×'+(limited?' · DETAIL CAPPED':'');
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod};
 function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
