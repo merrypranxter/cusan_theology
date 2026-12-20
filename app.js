@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: ten geometrical meditations, not interchangeable effects.
+/* Cusan Theology: eleven geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -59,7 +59,12 @@ const modes=[
   history:'Cusa argues that the universe is present in each created thing according to its own finite way of being. His “each thing in each thing” is a metaphysical account of contraction, not a theory of fractals.',
   art:'Every cell contains a rotated, scaled copy of the same family of cells. The observer descends along the fixed point of one similarity transformation. At each scale crossing the ancestor and descendant hierarchy reindexes, so there is no jump back to a separate image. The browser draws only a finite visible neighborhood.',
   icon:'<circle cx="20" cy="20" r="18"/><circle cx="20" cy="10" r="7"/><circle cx="29" cy="23" r="7"/><circle cx="11" cy="23" r="7"/><circle cx="20" cy="7" r="2.5"/><circle cx="27" cy="22" r="2.5"/><circle cx="10" cy="24" r="2.5"/>',
-  params:[param('branches','Copies per cell',3,7,1,5),param('ratio','Contraction ratio',20,44,1,36),param('spacing','Orbital separation',40,98,1,86),param('twist','Inherited rotation',0,180,1,42,v=>v+'°'),param('descent','Scale phase',0,100,1,28,v=>v+'%'),param('flow','Continuous descent',0,100,1,47),param('form','Cell contour',0,3,1,0,v=>['Circles','Hexagons','Star shells','Rosettes'][v]),param('veins','Connection filaments',0,100,1,38)]}
+  params:[param('branches','Copies per cell',3,7,1,5),param('ratio','Contraction ratio',20,44,1,36),param('spacing','Orbital separation',40,98,1,86),param('twist','Inherited rotation',0,180,1,42,v=>v+'°'),param('descent','Scale phase',0,100,1,28,v=>v+'%'),param('flow','Continuous descent',0,100,1,47),param('form','Cell contour',0,3,1,0,v=>['Circles','Hexagons','Star shells','Rosettes'][v]),param('veins','Connection filaments',0,100,1,38)]},
+ {id:'hopf',name:'Catena Hopfiana',short:'Hopf chain',ref:'Modern topology · inspired by De docta ignorantia II.5',title:'The Chain of Every Everywhere',subtitle:'Every distinct fiber links every other fiber once.',
+  history:'Cusa’s account of each thing in each thing motivates this modern analogy. The Hopf fibration, discovered centuries later, partitions the unit three-sphere into circle fibers; distinct fibers are linked. It was not part of Cusa’s mathematics.',
+  art:'Complex phase circles in the unit three-sphere are rotated in four dimensions and stereographically projected into ordinary space. Each fiber becomes a true Euclidean circle except the fiber through the projection pole, which becomes a straight line. Curvature determines the color; camera depth determines the intensity. A finite clipping ball bounds what you see.',
+  icon:'<ellipse cx="15" cy="19" rx="10" ry="15" transform="rotate(-32 15 19)"/><ellipse cx="25" cy="21" rx="10" ry="15" transform="rotate(32 25 21)"/><path d="M20 3V37"/>',
+  params:[param('bands','Base-sphere latitude bands',2,10,1,5),param('fibers','Fibers per band',4,22,1,13),param('tilt','4D pole displacement',0,180,1,24,v=>v+'°'),param('rotation','4D rotation speed',0,100,1,38),param('reach','Projection clipping radius',2,12,1,5),param('poleline','Straight infinity fiber',0,100,1,70),param('sheen','Optical halo',0,100,1,60)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -309,7 +314,84 @@ function quod(t){
  }
  ctx.globalAlpha=1;return count+' CELLS · SCALE '+(Math.exp(phase*logStep)).toFixed(2)+'×'+(limited?' · DETAIL CAPPED':'');
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod};
+
+// A unit complex pair (cos eta, sin eta exp(i phi)) times a common phase is a Hopf fiber.
+function hopfBasis(eta,phi){
+ const c=Math.cos(eta),s=Math.sin(eta),p=Math.cos(phi),q=Math.sin(phi);
+ return [[c,0,s*p,s*q],[0,c,-s*q,s*p]];
+}
+function hopfRotate([x,y,z,w],a,b){
+ const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ return [x*ca-w*sa,y*cb-z*sb,y*sb+z*cb,x*sa+w*ca];
+}
+// Stereographic projection of a great circle on S^3. Align its basis with the pole,
+// then sample the analytic projected circle only inside a finite world-space ball.
+function hopfProjectedCircle(A,B,reach){
+ const m0=Math.hypot(A[3],B[3]),cs=m0>1e-12?A[3]/m0:1,sn=m0>1e-12?B[3]/m0:0;
+ const U=A.slice(0,3).map((x,i)=>cs*x+sn*B[i]),V=B.slice(0,3).map((x,i)=>cs*x-sn*A[i]);
+ const q=Math.hypot(...U),points=[];
+ if(q<1e-8){
+   for(let i=0;i<=32;i++){const x=reach*(2*i/32-1);points.push(V.map(v=>v*x))}
+   return {points,curvature:0,line:true};
+ }
+ const u=U.map(x=>x/q),m=Math.sqrt(Math.max(0,1-q*q));
+ // Projected radius = 1/q. Use the near-origin arc, centered at angle pi,
+ // so cancellation and undersampling are avoided for almost-straight circles.
+ const minusM=-q*q/(1+m);
+ const half=m>1e-12?2*Math.asin(Math.sqrt(clamp((reach*reach*q*q-minusM*minusM)/(4*m),0,1))):Math.PI;
+ if(half<=1e-12)return {points,curvature:q,line:false};
+ const segments=Math.max(24,Math.ceil(96*Math.sqrt(half/Math.PI)));
+ for(let i=0;i<=segments;i++){
+   const delta=half*(2*i/segments-1);
+   const x=(minusM+2*Math.sin(delta/2)**2)/q,y=-Math.sin(delta)/q;
+   points.push(u.map((v,j)=>v*x+V[j]*y));
+ }
+ return {points,curvature:q,line:false};
+}
+function hopf(t){
+ const A=s.tilt*Math.PI/180+t*s.rotation/100*.36,B=t*s.rotation/100*.23;
+ const yaw=.54+s.yaw+t*s.rotation/100*.06,pitch=.27+s.pitch;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),magnification=scale*.93;
+ const view=([x,y,z])=>{const xx=x*cy+z*sy,zz=-x*sy+z*cy;return [centerX+xx*magnification,centerY-(y*cp-zz*sp)*magnification,y*sp+zz*cp]};
+ const groups=Array.from({length:6},()=>Array.from({length:13},()=>[])),axis=[];
+ let count=0,lines=0;
+ function add(basis,special=false){
+   const [a,b]=basis.map(p=>hopfRotate(p,A,B)),circle=hopfProjectedCircle(a,b,s.reach);
+   if(circle.line&&!special&&s.poleline>0)return; // do not double-draw the highlighted pole fiber
+   if(circle.points.length<2)return;
+   count++;if(circle.line)lines++;
+   const hue=clamp(Math.round(circle.curvature*12),0,12),p=circle.points.map(view);
+   for(let i=1;i<p.length;i++){
+     const x=p[i-1],y=p[i];
+     if((x[0]<0&&y[0]<0)||(x[0]>w&&y[0]>w)||(x[1]<0&&y[1]<0)||(x[1]>h&&y[1]>h))continue;
+     const band=clamp(Math.floor(((x[2]+y[2])*.5/Math.min(s.reach,4)+1)*3),0,5);
+     (special?axis:groups[band][hue]).push(x[0],x[1],y[0],y[1]);
+   }
+ }
+ // Equal-area bands on the base S^2. Each pole is one fiber, not an entire degenerate band.
+ add(hopfBasis(0,0));add(hopfBasis(Math.PI/2,0));
+ for(let j=0;j<s.bands;j++){
+   const u=(j+.5)/s.bands,eta=.5*Math.acos(1-2*u);
+   for(let i=0;i<s.fibers;i++)add(hopfBasis(eta,TAU*(i+(j%2)*.5)/s.fibers));
+ }
+ if(s.poleline>0){
+   // Exact preimage of the projection pole under the 4D rotation, and its complex phase partner.
+   const P=[Math.sin(A),0,0,Math.cos(A)];
+   add([P,[-P[1],P[0],-P[3],P[2]]],true);
+ }
+ function batch(segments){ctx.beginPath();for(let i=0;i<segments.length;i+=4){ctx.moveTo(segments[i],segments[i+1]);ctx.lineTo(segments[i+2],segments[i+3])}}
+ const glow=.35+s.glow*.65/100;
+ for(let band=0;band<6;band++)for(let hue=0;hue<13;hue++){
+   const p=groups[band][hue];if(!p.length)continue;
+   batch(p);ctx.strokeStyle=color(hue*.78/12);const depth=.42+band*.10;
+   if(s.sheen>0){ctx.globalAlpha=s.sheen/100*.095*depth*glow;ctx.lineWidth=Math.max(.6,dpr*s.stroke/100*4.2);ctx.stroke()}
+   ctx.globalAlpha=depth*.70*glow;ctx.lineWidth=Math.max(.45,dpr*s.stroke/100*(.74+.10*band));ctx.stroke();
+ }
+ if(axis.length){batch(axis);ctx.strokeStyle='#e8fcff';ctx.globalAlpha=s.poleline/100*glow*.82;ctx.lineWidth=Math.max(.5,dpr*s.stroke/100*1.4);ctx.stroke()}
+ ctx.globalAlpha=1;
+ return count+' FIBERS · '+(lines?'INFINITY LINE VISIBLE':'STEREOGRAPHIC CIRCLES')+' · LINKING |1|';
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf};
 function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
