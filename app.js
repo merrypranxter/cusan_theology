@@ -1,0 +1,159 @@
+'use strict';
+/* Cusan Theology: seven geometrical meditations, not seven interchangeable effects.
+   No external dependencies. The equations and artistic departures are documented in README.md. */
+const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
+const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
+const modes=[
+ {id:'docta',name:'Docta Ignorantia',short:'Learned ignorance',ref:'De docta ignorantia · I.3',title:'The Unreachable Circle',subtitle:'The more precise the approximation, the less visible its imperfection.',
+  history:'Cusa compares finite human knowledge to a polygon inscribed in a circle: adding vertices makes it more like the circle without ever making a finite polygon identical to it.',
+  art:'Nested polygonal skins resolve into an apparently perfect circular form. Their spectral interference makes the remaining difference visible.',
+  icon:'<circle cx="20" cy="20" r="16"/><path d="M20 4 34 12 34 28 20 36 6 28 6 12Z"/>',
+  params:[param('sides','Polygon sides',3,128,1,12),param('layers','Nested skins',1,48,1,28),param('twist','Layer rotation',0,100,1,41),param('refine','Refinement gradient',0,100,1,70)]},
+ {id:'coinc',name:'Coincidentia',short:'Curved / straight',ref:'De docta ignorantia · I.13',title:'The Infinite Tangent',subtitle:'Curvature vanishes as radius grows without bound.',
+  history:'An increasingly large circle becomes locally flatter. Cusa uses this limit as an analogy for the coincidence of apparently opposed qualities at infinity.',
+  art:'A family of tangent arcs shares a single contact point. Curved and straight contours merge into a fan of spectral light, without pretending a finite circle is a line.',
+  icon:'<path d="M4 11H36M20 11C-8 11 3 36 20 36S48 11 20 11M20 11C7 11 7 27 20 27S33 11 20 11"/>',
+  params:[param('radius','Radius (log scale)',0,100,1,42),param('layers','Tangent arcs',2,64,1,38),param('fan','Axial spread',0,100,1,36),param('mirror','Opposing arcs',0,100,1,82)]},
+ {id:'trinitas',name:'Trinitas Geometrica',short:'Line / surface / sphere',ref:'De docta ignorantia · I.13–15',title:'One Form, Many Faces',subtitle:'A line unfolds into a triangle, a circle and a sphere.',
+  history:'Cusa used a line, triangle, circle and sphere to contemplate unity and multiplicity. His infinite identities are metaphysical analogies, not equalities of ordinary finite shapes.',
+  art:'A single contour changes its apparent dimension. The model moves through a flattened triangle, a rounded triangle, then an expanding family of meridians.',
+  icon:'<circle cx="20" cy="20" r="16"/><path d="M20 4 34 28H6ZM4 20H36"/><ellipse cx="20" cy="20" rx="7" ry="16"/>',
+  params:[param('unfold','Unfolding',0,100,1,78),param('layers','Meridian skins',1,80,1,46),param('orbit','Meridian rotation',0,100,1,60),param('ripple','Artistic deformation',0,100,1,11)]},
+ {id:'complicatio',name:'Complicatio',short:'Enfold / unfold',ref:'De docta ignorantia · II.3',title:'All Things in One',subtitle:'One rule becomes a plurality of forms and returns to itself.',
+  history:'Cusa describes unity as enfolding multiplicity, as the point enfolds the line and oneness enfolds numbers. Creation unfolds what is enfolded in the divine.',
+  art:'A hierarchical constellation grows from one seed. Recursive offspring inherit the same law, scaled and rotated into increasingly dense nested forms.',
+  icon:'<circle cx="20" cy="20" r="4"/><circle cx="20" cy="20" r="16"/><path d="M20 16V4M20 24V36M16 20H4M24 20H36"/><circle cx="20" cy="8" r="4"/><circle cx="32" cy="20" r="4"/><circle cx="20" cy="32" r="4"/><circle cx="8" cy="20" r="4"/>',
+  params:[param('depth','Recursion depth',1,5,1,4),param('branches','Offspring per node',2,6,1,4),param('unfold','Enfolding / unfolding',0,100,1,77),param('ratio','Child scale',20,64,1,46)]},
+ {id:'circum',name:'Circumferentia',short:'Centerless cosmos',ref:'De docta ignorantia · II.11–12',title:'The Center Is Everywhere',subtitle:'An observer moves through a repeating field without a privileged origin.',
+  history:'Cusa rejected an exact, immobile physical center and a fixed outer boundary for the cosmos. The absolute center and circumference belong to God.',
+  art:'A procedural lattice of equally valid local centers streams past the observer. Moving changes the viewpoint; no single lattice cell becomes the cosmic center.',
+  icon:'<circle cx="13" cy="13" r="10"/><circle cx="27" cy="13" r="10"/><circle cx="13" cy="27" r="10"/><circle cx="27" cy="27" r="10"/>',
+  params:[param('density','Lattice density',2,8,1,5),param('depth','Visible depth',2,10,1,6),param('ring','Ring radius',10,100,1,62),param('weave','Interlocking rings',0,100,1,80)]},
+ {id:'figp',name:'Figura P',short:'Unity / otherness',ref:'De coniecturis · I.9–10',title:'The Pyramids of Light',subtitle:'Two opposed gradients interpenetrate and create multiplicity.',
+  history:'Cusa’s paradigmatic figure P depicts two interpenetrating pyramids, symbolizing degrees of unity and otherness through opposed light and darkness.',
+  art:'Opposing pyramidal fields become a three-dimensional spectral sculpture. Nested cross-sections and their intersections reveal a zone of shared complexity.',
+  icon:'<path d="M3 4H37L20 36ZM20 4 3 36H37ZM12 20H28"/>',
+  params:[param('layers','Cross-sections',3,60,1,32),param('spread','Pyramid width',25,100,1,83),param('overlap','Interpenetration',0,100,1,85),param('twist','Counter-rotation',0,100,1,25)]},
+ {id:'murus',name:'Murus Paradisi',short:'Beyond representation',ref:'De visione Dei · 9–11',title:'The Wall of Paradise',subtitle:'The boundary is a threshold rather than an endpoint.',
+  history:'In The Vision of God, Cusa describes a wall of the coincidence of opposites that marks the limit of discursive reason.',
+  art:'A rotating four-dimensional hypercube projects into three dimensions and then onto this screen. Apparent inner and outer cubes exchange scale and identity. The hypercube is our modern artistic interpretation, not Cusa’s own diagram.',
+  icon:'<path d="M4 4H36V36H4ZM12 12H28V28H12ZM4 4 12 12M36 4 28 12M4 36 12 28M36 36 28 28"/>',
+  params:[param('fold','Fourth-dimensional angle',0,360,1,27,v=>v+'°'),param('layers','Projected echoes',1,30,1,13),param('perspective','Projection strength',15,95,1,66),param('spin','Second rotation',0,100,1,53)]}
+];
+const palettes=[
+ {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
+ {name:'Verdigris',colors:['#022c54','#00a4af','#1de4c9','#a6fbce','#fff1a6']},
+ {name:'Violet gold',colors:['#8048fb','#e092ff','#fc67b8','#ffd876','#fff1ce']},
+ {name:'Prism ice',colors:['#4b64ff','#9dfaff','#e8ffff','#87baff','#b5a5ff']},
+ {name:'Monochrome',colors:['#727285','#b0acbc','#f6f4ef','#d8d7da','#9999a2']}
+];
+const appearance=[param('speed','Motion speed',0,150,1,45),param('zoom','Magnification',50,175,1,95),param('stroke','Stroke weight',25,250,1,105),param('glow','Luminosity',0,100,1,70),param('trails','Temporal echoes',0,95,1,6),param('phase','Phase offset',0,360,1,0,v=>v+'°')];
+const defaults=m=>({palette:0,...Object.fromEntries([...m.params,...appearance].map(p=>[p.name,p.value])),yaw:0,pitch:0});
+const stateByMode=Object.fromEntries(modes.map(m=>[m.id,defaults(m)]));
+let active=modes[0],s=stateByMode[active.id],playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,dirty=true,raf=0,last=0,visible=true,recorder=null,recordChunks=[];
+const canvas=$('art'),ctx=canvas.getContext('2d',{alpha:false});
+let w=0,h=0,unit=1,scale=1,centerX=0,centerY=0,dpr=1;
+const invalidate=()=>{dirty=true;startLoop()};
+const status=msg=>{$('status').textContent=msg};
+function resize(){if(!ctx)return;const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2.4e6/Math.max(1,r.width*r.height)));w=Math.max(1,Math.round(r.width*dpr));h=Math.max(1,Math.round(r.height*dpr));canvas.width=w;canvas.height=h;centerX=w/2;centerY=h/2;unit=Math.min(w,h)*.4;dirty=true;startLoop()}
+function choose(mode){active=mode;s=stateByMode[mode.id];time=0;renderUI();invalidate()}
+function renderUI(){
+ const modeScroll=$('modes').scrollLeft;
+ $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
+ $('modes').scrollLeft=modeScroll;
+ $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];invalidate()};wrap.append(label,input);return wrap}))};
+ build('geometry-controls',active.params);build('appearance-controls',appearance);
+ $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
+}
+function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
+const rand=(a,b)=>a+Math.random()*(b-a);
+function variation(mutating){for(const p of [...active.params,...appearance]){if(p.name==='trails' || p.name==='speed' || p.name==='zoom')continue;let v=mutating?s[p.name]+rand(-.14,.14)*(p.max-p.min):rand(p.min,p.max);s[p.name]=clamp(Math.round(v/p.step)*p.step,p.min,p.max)}if(!mutating||Math.random()<.25)s.palette=Math.floor(Math.random()*palettes.length);renderUI();invalidate();status(mutating?'Related variation created.':'New geometry randomized.')}
+function color(a){let c=palettes[s.palette].colors;let x=((a%1+1)%1)*(c.length-1),i=Math.floor(x),f=x-i;let rgb=hex=>[1,3,5].map(j=>parseInt(hex.slice(j,j+2),16));const p=rgb(c[i]),q=rgb(c[Math.min(i+1,c.length-1)]);return 'rgb('+p.map((v,j)=>Math.round(mix(v,q[j],f))).join(',')+')'}
+function project(p,ry=0,rx=0,depthA=3.7){let [x,y,z]=p;ry+=s.yaw;rx+=s.pitch;let c=Math.cos(ry),d=Math.sin(ry);[x,z]=[x*c+z*d,-x*d+z*c];c=Math.cos(rx);d=Math.sin(rx);[y,z]=[y*c-z*d,y*d+z*c];const perspective=depthA/Math.max(.7,depthA-z);return [centerX+x*scale*perspective,centerY-y*scale*perspective,z]}
+function path(points,c,opacity=1,width=1,closed=false){if(points.length<2)return;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);if(closed)ctx.closePath();ctx.globalAlpha=clamp(opacity*(.35+s.glow*.65/100),0,1);ctx.strokeStyle=c;ctx.lineWidth=Math.max(.4,dpr*width*s.stroke/100);ctx.stroke();ctx.globalAlpha=1}
+function dot(x,y,r,c,a){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.globalAlpha=1}
+function ring3(cx,cy,cz,r,axis,ry,rx,segments=45){return Array.from({length:segments+1},(_,i)=>{let a=i/segments*TAU,x=r*Math.cos(a),y=r*Math.sin(a);let p=axis===0?[cx+x,cy+y,cz]:axis===1?[cx+x,cy,cz+y]:[cx,cy+x,cz+y];return project(p,ry,rx)})}
+function polygon(n,r,rot,ry=0,rx=0){return Array.from({length:n},(_,i)=>project([r*Math.cos(i/n*TAU+rot),r*Math.sin(i/n*TAU+rot),0],ry,rx))}
+function docta(t){
+ const n=s.sides,l=s.layers,tw=s.twist/100,refine=s.refine/100;
+ for(let j=l-1;j>=0;j--){let u=l===1?1:j/(l-1),sides=Math.min(256,Math.max(3,Math.round(mix(n,n*5,refine*u))));let r=mix(.13,1.05,u);let ang=tw*u*TAU+t*.21*(.6+u);path(polygon(sides,r,ang,0,0),color(u+.08*Math.sin(t*.3)),.46+.4*u,.8+u*.5,true)}
+ // The reference circle remains true and stationary, separate from the visual approximation.
+ path(ring3(0,0,0,1.06,0,0,0,180),'#ffffff',.68,1);
+ path(polygon(n,1.06,t*.10,0,0),color(.37),.93,1.5,true);
+ let area=n*Math.sin(TAU/n)/TAU;return n+' SIDES · '+(100*area).toFixed(3)+'% AREA';
+}
+function coinc(t){
+ let R=.22*Math.exp(s.radius/100*6.25),n=s.layers,angle=s.fan/100*Math.PI;
+ for(let i=0;i<n;i++){let u=i/(n-1),r=R*Math.exp((u-.5)*4),a=(u-.5)*angle+t*.08,extent=Math.min(r*.998,1.28),points=[];
+ for(let k=0;k<=92;k++){let x=(k/92*2-1)*extent,y=r-Math.sqrt(Math.max(0,r*r-x*x));points.push(project([x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),0],0,0))}
+ path(points,color(u),.8,1.1);if(s.mirror){const p2=points.map(p=>[2*centerX-p[0],2*centerY-p[1]]);path(p2,color(1-u),s.mirror/100*.72,.9)}}
+ path([project([-1.28,0,0],0,0),project([1.28,0,0],0,0)],'#ffffff',.75,.9);dot(centerX,centerY,2.8*dpr,'#fff4cd',.95);
+ return 'RADIUS '+R.toFixed(2)+' · CURVATURE '+(1/R).toFixed(4);
+}
+function triRadius(a){let sector=TAU/3;return .5/Math.cos(((a-Math.PI/3)%sector+sector)%sector-Math.PI/3)}
+function trinitas(t){let stage=s.unfold/100*3,N=s.layers,angle=t*.17+s.orbit/100*.5,ripple=s.ripple/100;
+ for(let j=0;j<N;j++){let u=N===1?.5:j/(N-1),roll=(stage>2?(stage-2):0)*u*Math.PI,points=[];
+ for(let i=0;i<=100;i++){let a=i/100*TAU,tri=triRadius(a),r=stage<1?tri:mix(tri,1,clamp(stage-1,0,1));let y=r*Math.sin(a)*Math.min(stage,1),x=r*Math.cos(a),z=0;let bloom=1+ripple*.12*Math.cos(a*5+u*TAU+t*.8);x*=bloom;y*=bloom;
+ // Sweep the meridian gradually around the vertical axis: circle to spherical surface.
+ z=x*Math.sin(roll);x=x*Math.cos(roll);let layer=0.86+u*.14;points.push(project([x*layer,y*layer,z*layer],angle,.12+t*.035))}
+ path(points,color(u),.67+.17*u,1.1,true)}
+ return stage<1?'LINE → TRIANGLE':stage<2?'TRIANGLE → CIRCLE':'CIRCLE → SPHERE';
+}
+function complicatio(t){let dep=s.depth,b=s.branches,un=s.unfold/100,ratio=s.ratio/100,count=0,limit=1100,ry=t*.12,rx=.25;
+ const walk=(x,y,z,r,level,ang)=>{if(count>=limit||r*scale<1.1)return;count++;let u=level/dep;let p=project([x,y,z],ry,rx),rad=r*scale*(3.7/Math.max(.7,3.7-p[2]));dot(p[0],p[1],Math.max(.8*dpr,rad*.055),color(u),.7);
+ path(ring3(x,y,z,r,0,ry,rx,level<2?64:26),color(u+.14*Math.sin(ang)),.72-u*.17,level===0?1.5:.85);if(level<2)path(ring3(x,y,z,r,1,ry,rx,48),color(1-u),.38,.7);
+ if(level>=dep)return;for(let i=0;i<b;i++){let a=ang+i/b*TAU+t*.3/(level+1),rr=r*ratio;let dist=(r-rr)*un;let nx=x+dist*Math.cos(a),ny=y+dist*Math.sin(a),nz=z+dist*.65*Math.sin(a*2+level);let q=project([nx,ny,nz],ry,rx);path([p,q],color(u),.19,.6);walk(nx,ny,nz,rr,level+1,a+.5)}};
+ walk(0,0,0,1.05,0,0);return count+' FORMS · DEPTH '+dep;
+}
+function circum(t){
+ // Periodic coordinates are regenerated from a camera cell; there is no privileged origin.
+ const n=s.density,depth=s.depth,spacing=1.9/n;let travel=t*.28,off=((travel%spacing)+spacing)%spacing,rx=.15+s.pitch*.15,ry=.15+s.yaw*.15;const nodes=[];
+ let max= Math.min(5,Math.ceil(n*.65));for(let k=depth-1;k>=0;k--)for(let i=-max;i<=max;i++)for(let j=-max;j<=max;j++){
+ let z=k*spacing*1.55-off-2.4,zz=z+2.65;if(zz<.15)continue;let factor=1/(.95+zz*.65),x=(i*spacing+Math.sin(t*.12)*.3)*factor*2.3,y=(j*spacing+Math.cos(t*.16)*.22+rx)*factor*2.3;let xx=x*Math.cos(ry)-y*Math.sin(ry),yy=x*Math.sin(ry)+y*Math.cos(ry);let r=spacing*factor*(.24+s.ring/100*.65);if(Math.abs(xx)>1.9||Math.abs(yy)>1.9)continue;
+ nodes.push({x:xx,y:yy,r,u:(k/(depth-1||1)+.15*Math.sin(i+j)),factor})}
+ for(const p of nodes){let x=centerX+p.x*scale,y=centerY+p.y*scale,r=p.r*scale,a=clamp(p.factor*.55,.12,.8)*(.35+s.glow*.65/100);ctx.beginPath();ctx.ellipse(x,y,r,r,0,0,TAU);ctx.strokeStyle=color(p.u);ctx.globalAlpha=a;ctx.lineWidth=Math.max(.45,dpr*s.stroke/100*.75);ctx.stroke();if(s.weave>0){ctx.beginPath();ctx.ellipse(x,y,r,r*(.18+s.weave/100*.30),t*.18+r*.003,0,TAU);ctx.ellipse(x,y,r,r*(.18+s.weave/100*.30),-t*.18+r*.003+Math.PI/2,0,TAU);ctx.globalAlpha=a*s.weave/100;ctx.stroke()}ctx.globalAlpha=1}
+ return 'PERIODIC FIELD · '+nodes.length+' VISIBLE CELLS';
+}
+function figp(t){let L=s.layers,width=s.spread/100*1.1,over=s.overlap/100,tw=s.twist/100,ry=t*.14+.46,rx=.34;
+ for(let polarity of [1,-1]){
+ let prev=null;for(let j=0;j<L;j++){let u=j/(L-1),y=polarity*(1-u*2*over),r=width*(1-u),a=polarity*(u*tw*TAU+t*.10),points=Array.from({length:4},(_,i)=>{let q=a+Math.PI/4+i*Math.PI/2;return project([Math.cos(q)*r,y,Math.sin(q)*r],ry,rx)});let c=polarity===1?color(u*.46):color(.54+u*.46);path(points,c,.65,1,true);if(prev&&j%Math.max(1,Math.round(L/12))===0)for(let i=0;i<4;i++)path([prev[i],points[i]],c,.6,.8);if(j===0||j%Math.max(1,Math.round(L/12))===0)prev=points}
+ }
+ return 'UNITY ↔ OTHERNESS · '+L+' SECTIONS EACH';
+}
+const verts4=Array.from({length:16},(_,i)=>[0,1,2,3].map(j=>i&(1<<j)?1:-1)),edges4=[];for(let i=0;i<16;i++)for(let j=0;j<4;j++){let k=i^(1<<j);if(k>i)edges4.push([i,k])}
+function murus(t){let n=s.layers,angle=s.fold*Math.PI/180+t*.22,second=s.spin/100,pers=2.25+(1-s.perspective/100)*3.5;
+ for(let j=n-1;j>=0;j--){let u=n===1?0:j/(n-1),a=angle-u*.7,b=angle*second*.7-u*.42,points=verts4.map(v=>{let [x,y,z,q]=v;[x,q]=[x*Math.cos(a)-q*Math.sin(a),x*Math.sin(a)+q*Math.cos(a)];[y,z]=[y*Math.cos(b)-z*Math.sin(b),y*Math.sin(b)+z*Math.cos(b)];[y,q]=[y*Math.cos(b*.61)-q*Math.sin(b*.61),y*Math.sin(b*.61)+q*Math.cos(b*.61)];let f=pers/Math.max(.45,pers-q)*(.54+u*.12);return project([x*f,y*f,z*f],t*.1+.22,.25)});
+ for(const [a,b] of edges4)path([points[a],points[b]],color(u*.7+a/16*.3),j===0?.97:.22,j===0?1.5:.7);
+ if(j===0)for(const p of points)dot(p[0],p[1],2.0*dpr,color(.8),.85)}
+ return '4D → 3D → 2D · 32 EDGES PER PROJECTION';
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus};
+function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
+ // A subdued vignette keeps the geometric light as the focal material.
+ if(dirty||s.trails<12){const g=ctx.createRadialGradient(centerX,centerY,0,centerX,centerY,Math.max(w,h)*.7);g.addColorStop(0,'rgba(25,14,37,.40)');g.addColorStop(1,'rgba(7,6,13,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+ ctx.lineJoin='round';ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+ const metric=drawings[active.id](t);ctx.globalCompositeOperation='source-over';$('metric').textContent=metric;$('clock').textContent=time.toFixed(2)+' s';dirty=false;
+}
+function frame(now){raf=0;if(document.hidden||!visible){last=0;return}if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){time+=dt*s.speed/55;render()}else if(dirty)render();if(playing||dirty)startLoop()}
+function startLoop(){if(!raf&&!document.hidden&&visible&&ctx)raf=requestAnimationFrame(frame)}
+$('play').onclick=()=>{playing=!playing;last=0;updatePlay();invalidate()};$('reset-view').onclick=()=>{s.yaw=0;s.pitch=0;s.zoom=95;renderUI();invalidate()};
+$('reset').onclick=()=>{stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
+$('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
+const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
+$('png').onclick=()=>{if(!ctx)return status('Canvas unavailable.');canvas.toBlob(b=>b?download(b,'cusan-'+active.id+'-'+stamp()+'.png'):status('PNG export failed.'),'image/png')};
+$('save').onclick=()=>download(new Blob([JSON.stringify({version:1,instrument:active.id,parameters:{...s}},null,2)],{type:'application/json'}),'cusan-'+active.id+'-preset.json');
+$('load').onclick=()=>$('preset-file').click();$('preset-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),m=modes.find(x=>x.id===obj.instrument);if(obj.version!==1||!m||!obj.parameters)throw Error('Invalid preset');let p=defaults(m);for(const d of [...m.params,...appearance])if(Number.isFinite(obj.parameters[d.name]))p[d.name]=clamp(Math.round(obj.parameters[d.name]/d.step)*d.step,d.min,d.max);if(Number.isInteger(obj.parameters.palette))p.palette=clamp(obj.parameters.palette,0,palettes.length-1);for(const key of ['yaw','pitch'])if(Number.isFinite(obj.parameters[key]))p[key]=clamp(obj.parameters[key],-TAU,TAU);stateByMode[m.id]=p;choose(m);status('Preset loaded.')}catch{status('Could not load that preset.')}e.target.value=''};
+$('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ if(!canvas.captureStream||!window.MediaRecorder)return status('Recording is not supported in this browser; PNG still works.');
+ const candidates=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x));
+ let stream;const recordedMode=active.id;try{stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:7000000}:{videoBitsPerSecond:7000000});recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';if(recordChunks.length)download(new Blob(recordChunks,{type}),'cusan-'+recordedMode+'-'+stamp()+'.'+(type.includes('mp4')?'mp4':'webm'));stream.getTracks().forEach(t=>t.stop());$('record').textContent='● Record';$('record').classList.remove('recording');status('Recording finished.');recorder=null};recorder.onerror=()=>{status('Recording error.');if(recorder&&recorder.state==='recording')recorder.stop()};recorder.start(500);if(!playing){playing=true;updatePlay();invalidate()}$('record').textContent='■ Stop';$('record').classList.add('recording');status('Recording canvas — press Stop to save.')}catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;status('Could not start the recording.')}};
+let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
+if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
+renderUI();startLoop();
