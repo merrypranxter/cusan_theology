@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: seven geometrical meditations, not seven interchangeable effects.
+/* Cusan Theology: eight geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -38,7 +38,12 @@ const modes=[
   history:'In The Vision of God, Cusa describes a wall of the coincidence of opposites that marks the limit of discursive reason.',
   art:'A rotating four-dimensional hypercube projects into three dimensions and then onto this screen. Apparent inner and outer cubes exchange scale and identity. The hypercube is our modern artistic interpretation, not Cusa’s own diagram.',
   icon:'<path d="M4 4H36V36H4ZM12 12H28V28H12ZM4 4 12 12M36 4 28 12M4 36 12 28M36 36 28 28"/>',
-  params:[param('fold','Fourth-dimensional angle',0,360,1,27,v=>v+'°'),param('layers','Projected echoes',1,30,1,13),param('perspective','Projection strength',15,95,1,66),param('spin','Second rotation',0,100,1,53)]}
+  params:[param('fold','Fourth-dimensional angle',0,360,1,27,v=>v+'°'),param('layers','Projected echoes',1,30,1,13),param('perspective','Projection strength',15,95,1,66),param('spin','Second rotation',0,100,1,53)]},
+ {id:'nexus',name:'Nexus Infinitus',short:'The interlocking lattice',ref:'Speculative extension · Circumferentia / Murus Paradisi',title:'The Everywhere Machine',subtitle:'One higher-dimensional figure, repeated without a privileged center.',
+  history:'This is a contemporary artwork inspired by Cusa’s decentered cosmos and the limits of finite representation. Cusa did not propose a four-dimensional lattice or this geometry.',
+  art:'A projected hypercube occupies every site of a repeating three-dimensional lattice. The cells turn through fourth-dimensional rotations, either in unison or as a repeating phase pattern. Fly through them, change your viewpoint, and let their silhouettes overlap. Only a finite neighborhood is rendered.',
+  icon:'<path d="M3 8 16 3 29 8 16 13ZM3 8V23L16 29V13M16 29 29 23V8M14 19 27 14 37 19 27 24ZM14 19V32L27 37V24M27 37 37 32V19"/>',
+  params:[param('reach','Lattice depth',2,5,1,4),param('interlock','Cell overlap',25,100,1,73),param('fold','Fourth-dimensional angle',0,360,1,34,v=>v+'°'),param('sync','Phase staggering',0,100,1,0),param('flight','Through the lattice',0,100,1,35),param('bridge','Spatial connections',0,100,1,28)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -128,7 +133,68 @@ function murus(t){let n=s.layers,angle=s.fold*Math.PI/180+t*.22,second=s.spin/10
  if(j===0)for(const p of points)dot(p[0],p[1],2.0*dpr,color(.8),.85)}
  return '4D → 3D → 2D · 32 EDGES PER PROJECTION';
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus};
+
+// A translated neighborhood of Z^3: no world-space cell is chosen as an origin.
+// Each site carries a projected 4-cube. Overlap is visual, not a claim of knot linkage.
+function nexus(t){
+ const reach=s.reach,cell=1.10,near=.23,far=(reach+.75)*cell,turn=s.fold*Math.PI/180+t*.18;
+ const motifSize=cell*mix(.23,.68,s.interlock/100),travel=t*s.flight/100*.85;
+ const shift=((travel%cell)+cell)%cell,worldZ=Math.floor(travel/cell);
+ const yaw=s.yaw+.19,pitch=clamp(s.pitch+.10,-1.52,1.52),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const focal=scale*.92,halfX=w/2/focal,halfY=h/2/focal;
+ const camera=([x,y,z])=>{const xx=x*cy-z*sy,zz=x*sy+z*cy;return [xx,y*cp-zz*sp,y*sp+zz*cp]};
+ const screen=p=>[centerX+focal*p[0]/p[2],centerY-focal*p[1]/p[2]];
+ const buckets=Array.from({length:6},()=>Array.from({length:5},()=>[]));
+ function segment(a,b,axis,band){
+   if(a[2]<near&&b[2]<near||a[2]>far&&b[2]>far)return;
+   // Clip each edge against both camera-space depth planes before projection.
+   for(const [plane,below] of [[near,true],[far,false]]){
+     const outside=p=>below?p[2]<plane:p[2]>plane;
+     if(outside(a)){const k=(plane-a[2])/(b[2]-a[2]);a=a.map((v,i)=>mix(v,b[i],k))}
+     if(outside(b)){const k=(plane-b[2])/(a[2]-b[2]);b=b.map((v,i)=>mix(v,a[i],k))}
+   }
+   const p=screen(a),q=screen(b);
+   if(!p.every(Number.isFinite)||!q.every(Number.isFinite))return;
+   if((p[0]<0&&q[0]<0)||(p[0]>w&&q[0]>w)||(p[1]<0&&q[1]<0)||(p[1]>h&&q[1]>h))return;
+   buckets[band][axis].push(p[0],p[1],q[0],q[1]);
+ }
+ // Four periodic phase families avoid per-cell trigonometry and remain stable as cells wrap.
+ const motifs=Array.from({length:4},(_,g)=>{
+   const a=turn+g*TAU/4*s.sync/100,b=turn*.731+g*TAU/4*s.sync/100;
+   const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+   return verts4.map(([x,y,z,q])=>{
+     [x,q]=[x*ca-q*sa,x*sa+q*ca];
+     [y,z]=[y*cb-z*sb,y*sb+z*cb];
+     const cc=Math.cos(a*.43),sc=Math.sin(a*.43);
+     [z,q]=[z*cc-q*sc,z*sc+q*cc];
+     const f=3.8/(3.8-q)*motifSize;
+     return camera([x*f,y*f,z*f]);
+   });
+ });
+ const margin=motifSize*3.7,dirs=[[cell,0,0],[0,cell,0],[0,0,cell]].map(camera);
+ let count=0;
+ for(let k=-reach-1;k<=reach+1;k++)for(let j=-reach-1;j<=reach+1;j++)for(let i=-reach-1;i<=reach+1;i++){
+   const c=camera([i*cell,j*cell,k*cell-shift]),z=c[2];
+   if(z+margin<near||z-margin>far||Math.abs(c[0])>(Math.max(near,z)+margin)*halfX+margin||Math.abs(c[1])>(Math.max(near,z)+margin)*halfY+margin)continue;
+   const band=clamp(Math.floor((z-near)/(far-near)*6),0,5),g=((i+j+worldZ+k)%4+4)%4;
+   const points=motifs[g].map(p=>[p[0]+c[0],p[1]+c[1],p[2]+c[2]]);
+   for(const [a,b] of edges4)segment(points[a],points[b],Math.log2(a^b),band);
+   if(s.bridge>0)for(const d of dirs)segment(c,c.map((v,i)=>v+d[i]),4,band);
+   count++;
+ }
+ // Batched additive strokes: 30 buckets maximum regardless of cell count.
+ for(let band=5;band>=0;band--)for(let axis=0;axis<5;axis++){
+   const lines=buckets[band][axis];if(!lines.length)continue;
+   const depth=1-band/6,bridge=axis===4;
+   ctx.beginPath();for(let i=0;i<lines.length;i+=4){ctx.moveTo(lines[i],lines[i+1]);ctx.lineTo(lines[i+2],lines[i+3])}
+   ctx.strokeStyle=color(bridge?.82:axis*.235+band*.045+.05*Math.sin(t*.16));
+   ctx.globalAlpha=(bridge?s.bridge/100*.28:.40+depth*.25)*(.35+s.glow*.65/100)*depth;
+   ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*(bridge?.6:.75+depth*.5));ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ return count+' CELLS · 4D → 3D LATTICE → 2D';
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus};
 function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
