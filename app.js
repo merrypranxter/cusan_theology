@@ -76,8 +76,18 @@ const palettes=[
 const appearance=[param('speed','Motion speed',0,150,1,45),param('zoom','Magnification',50,175,1,95),param('stroke','Stroke weight',25,250,1,105),param('glow','Luminosity',0,100,1,70),param('trails','Temporal echoes',0,95,1,6),param('phase','Phase offset',0,360,1,0,v=>v+'°')];
 const defaults=m=>({palette:0,...Object.fromEntries([...m.params,...appearance].map(p=>[p.name,p.value])),yaw:0,pitch:0});
 const stateByMode=Object.fromEntries(modes.map(m=>[m.id,defaults(m)]));
+const berylDefaults=m=>({enabled:false,param:m.params[0].name,radius:48,x:50,y:50,bias:50,layers:2,move:true});
+const berylByMode=Object.fromEntries(modes.map(m=>[m.id,berylDefaults(m)]));
+let berylLayer=null,berylContext=null;
+function validatedBeryl(m,obj){
+ const p=berylDefaults(m);if(!obj||typeof obj!=='object')return p;
+ if(typeof obj.enabled==='boolean')p.enabled=obj.enabled;
+ if(m.params.some(d=>d.name===obj.param))p.param=obj.param;
+ for(const [key,lo,hi] of [['radius',12,94],['x',0,100],['y',0,100],['bias',0,100]])if(Number.isFinite(obj[key]))p[key]=clamp(Math.round(obj[key]),lo,hi);
+ if(obj.layers===2||obj.layers===3)p.layers=obj.layers;if(typeof obj.move==='boolean')p.move=obj.move;return p;
+}
 let active=modes[0],s=stateByMode[active.id],playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,dirty=true,raf=0,last=0,visible=true,recorder=null,recordChunks=[];
-const canvas=$('art'),ctx=canvas.getContext('2d',{alpha:false});
+const canvas=$('art');let ctx=canvas.getContext('2d',{alpha:false});
 let w=0,h=0,unit=1,scale=1,centerX=0,centerY=0,dpr=1;
 const invalidate=()=>{dirty=true;startLoop()};
 const status=msg=>{$('status').textContent=msg};
@@ -91,6 +101,7 @@ function renderUI(){
  const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
+ updateBerylUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -392,33 +403,109 @@ function hopf(t){
  return count+' FIBERS · '+(lines?'INFINITY LINE VISIBLE':'STEREOGRAPHIC CIRCLES')+' · LINKING |1|';
 }
 const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf};
+
+// Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
+// snapshots are rendered; stored parameters and the normal animation remain untouched.
+function releaseBeryl(){if(berylLayer){berylLayer.width=1;berylLayer.height=1}berylLayer=null;berylContext=null}
+function berylRangeText(){
+ const L=berylByMode[active.id],p=active.params.find(d=>d.name===L.param)||active.params[0],fmt=v=>p.format?p.format(v):v;
+ $('beryl-range').textContent='Minimum: '+fmt(p.min)+' · Maximum: '+fmt(p.max);
+}
+function berylPositionUI(){
+ const L=berylByMode[active.id];
+ for(const key of ['radius','x','y','bias']){$('beryl-'+key).value=L[key];$('beryl-'+key+'-out').textContent=L[key]+'%'}
+}
+function updateBerylUI(){
+ const L=berylByMode[active.id],visible=L.enabled;
+ $('beryl-toggle').setAttribute('aria-pressed',String(visible));$('beryl-toggle').textContent=visible?'◉ Beryllus on':'◉ Beryllus';
+ $('beryl-controls').hidden=!visible;
+ canvas.style.cursor=visible&&L.move?'crosshair':'';
+ canvas.setAttribute('aria-label',visible&&L.move?'Animated geometric artwork. Drag to move the Beryllus lens.':'Animated geometric artwork. Drag to change viewpoint.');
+ if(!visible){releaseBeryl();return}
+ $('beryl-param').replaceChildren(...active.params.map(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.label;return o}));
+ $('beryl-param').value=L.param;$('beryl-layers').value=L.layers;$('beryl-move').checked=L.move;
+ berylPositionUI();berylRangeText();
+}
+function berylPointer(e){
+ const L=berylByMode[active.id],r=canvas.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ L.x=clamp(Math.round((e.clientX-r.left)/r.width*100),0,100);L.y=clamp(Math.round((e.clientY-r.top)/r.height*100),0,100);
+ berylPositionUI();invalidate();
+}
+function drawBeryllus(t){
+ const L=berylByMode[active.id];if(!L.enabled)return false;
+ const p=active.params.find(d=>d.name===L.param)||active.params[0],main=ctx,baseS=s,baseScale=scale;
+ const x=w*L.x/100,y=h*L.y/100,r=Math.min(w,h)*L.radius/200;
+ const left=Math.max(0,Math.floor(x-r-2)),top=Math.max(0,Math.floor(y-r-2));
+ const right=Math.min(w,Math.ceil(x+r+2)),bottom=Math.min(h,Math.ceil(y+r+2));
+ const bw=Math.max(1,right-left),bh=Math.max(1,bottom-top);
+ if(!berylLayer){berylLayer=document.createElement('canvas');berylContext=berylLayer.getContext('2d',{alpha:true})}
+ if(!berylContext){L.enabled=false;updateBerylUI();status('The Beryllus lens is unavailable on this browser.');return false}
+ if(berylLayer.width!==bw)berylLayer.width=bw;if(berylLayer.height!==bh)berylLayer.height=bh;
+ const bias=L.bias/100,half=L.layers===3?.66:1;
+ const variants=[[p.min,(1-bias)*half],[p.max,bias*half]];
+ if(L.layers===3)variants.splice(1,0,[baseS[p.name],.34]);
+ let success=false;
+ main.save();
+ try{
+   main.globalCompositeOperation='source-over';main.globalAlpha=1;
+   main.beginPath();main.arc(x,y,r,0,TAU);main.clip();main.fillStyle='#0b0812';main.fillRect(left,top,bw,bh);
+   // A single reusable, lens-sized transparent canvas keeps memory bounded.
+   for(const [value,weight] of variants){
+     if(weight<.001)continue;
+     ctx=berylContext;s={...baseS,[p.name]:value};scale=baseScale;
+     ctx.save();
+     try{
+       ctx.setTransform(1,0,0,1,-left,-top);ctx.clearRect(left,top,bw,bh);
+       ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
+       drawings[active.id](t);
+     }finally{ctx.restore();ctx=main;s=baseS;scale=baseScale}
+     main.globalCompositeOperation='lighter';main.globalAlpha=Math.sqrt(weight);main.drawImage(berylLayer,left,top);
+   }
+   success=true;
+ }catch(err){
+   L.enabled=false;status('The lens could not render this configuration; it has been turned off.');
+   // Restore the normal art in the clipped region if a variant fails.
+   ctx=main;s=baseS;scale=baseScale;main.globalCompositeOperation='source-over';main.globalAlpha=1;main.fillStyle='#07060d';main.fillRect(left,top,bw,bh);main.globalCompositeOperation='lighter';drawings[active.id](t);
+ }finally{ctx=main;s=baseS;scale=baseScale;main.restore()}
+ if(!success){releaseBeryl();updateBerylUI();return false}
+ main.save();main.globalCompositeOperation='source-over';main.globalAlpha=.88;
+ main.beginPath();main.arc(x,y,r,0,TAU);main.lineWidth=Math.max(1,dpr*1.3);main.strokeStyle='#e6d4a7';main.stroke();
+ main.restore();return true;
+}
 function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
  // A subdued vignette keeps the geometric light as the focal material.
  if(dirty||s.trails<12){const g=ctx.createRadialGradient(centerX,centerY,0,centerX,centerY,Math.max(w,h)*.7);g.addColorStop(0,'rgba(25,14,37,.40)');g.addColorStop(1,'rgba(7,6,13,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
  ctx.lineJoin='round';ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
- const metric=drawings[active.id](t);ctx.globalCompositeOperation='source-over';$('metric').textContent=metric;$('clock').textContent=time.toFixed(2)+' s';dirty=false;
+ const metric=drawings[active.id](t);ctx.globalCompositeOperation='source-over';const lensDrawn=drawBeryllus(t);$('metric').textContent=metric+(lensDrawn?' · BERYLLUS':'');$('clock').textContent=time.toFixed(2)+' s';dirty=false;
 }
 function frame(now){raf=0;if(document.hidden||!visible){last=0;return}if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){time+=dt*s.speed/55;render()}else if(dirty)render();if(playing||dirty)startLoop()}
 function startLoop(){if(!raf&&!document.hidden&&visible&&ctx)raf=requestAnimationFrame(frame)}
 $('play').onclick=()=>{playing=!playing;last=0;updatePlay();invalidate()};$('reset-view').onclick=()=>{s.yaw=0;s.pitch=0;s.zoom=95;renderUI();invalidate()};
-$('reset').onclick=()=>{stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
+$('reset').onclick=()=>{berylByMode[active.id]=berylDefaults(active);stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
 function setWitness(degrees){if(active.id!=='visio')return;s.view=degrees;s.orbit=0;s.yaw=0;s.pitch=0;renderUI();invalidate();status('Witness '+(degrees===0?'A':'B')+' · same geometry, perpendicular viewpoint.')}
 $('witness-a').onclick=()=>setWitness(0);$('witness-b').onclick=()=>setWitness(90);
+$('beryl-toggle').onclick=()=>{const L=berylByMode[active.id];L.enabled=!L.enabled;updateBerylUI();invalidate();status(L.enabled?'Beryllus on · drag to move the lens.':'Beryllus off.')};
+$('beryl-param').onchange=e=>{const L=berylByMode[active.id];if(active.params.some(p=>p.name===e.target.value))L.param=e.target.value;berylRangeText();invalidate()};
+$('beryl-layers').onchange=e=>{berylByMode[active.id].layers=Number(e.target.value)===3?3:2;invalidate()};
+$('beryl-move').onchange=e=>{berylByMode[active.id].move=e.target.checked;canvas.style.cursor=e.target.checked?'crosshair':'';canvas.setAttribute('aria-label',e.target.checked?'Animated geometric artwork. Drag to move the Beryllus lens.':'Animated geometric artwork. Drag to change viewpoint.');};
+for(const key of ['radius','x','y','bias'])$('beryl-'+key).oninput=e=>{const L=berylByMode[active.id];L[key]=Number(e.target.value);berylPositionUI();invalidate()};
+$('beryl-center').onclick=()=>{const L=berylByMode[active.id];L.x=L.y=50;berylPositionUI();invalidate()};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 $('png').onclick=()=>{if(!ctx)return status('Canvas unavailable.');canvas.toBlob(b=>b?download(b,'cusan-'+active.id+'-'+stamp()+'.png'):status('PNG export failed.'),'image/png')};
-$('save').onclick=()=>download(new Blob([JSON.stringify({version:1,instrument:active.id,parameters:{...s}},null,2)],{type:'application/json'}),'cusan-'+active.id+'-preset.json');
-$('load').onclick=()=>$('preset-file').click();$('preset-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),m=modes.find(x=>x.id===obj.instrument);if(obj.version!==1||!m||!obj.parameters)throw Error('Invalid preset');let p=defaults(m);for(const d of [...m.params,...appearance])if(Number.isFinite(obj.parameters[d.name]))p[d.name]=clamp(Math.round(obj.parameters[d.name]/d.step)*d.step,d.min,d.max);if(Number.isInteger(obj.parameters.palette))p.palette=clamp(obj.parameters.palette,0,palettes.length-1);for(const key of ['yaw','pitch'])if(Number.isFinite(obj.parameters[key]))p[key]=clamp(obj.parameters[key],-TAU,TAU);stateByMode[m.id]=p;choose(m);status('Preset loaded.')}catch{status('Could not load that preset.')}e.target.value=''};
+$('save').onclick=()=>download(new Blob([JSON.stringify({version:1,instrument:active.id,parameters:{...s},beryllus:{...berylByMode[active.id]}},null,2)],{type:'application/json'}),'cusan-'+active.id+'-preset.json');
+$('load').onclick=()=>$('preset-file').click();$('preset-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),m=modes.find(x=>x.id===obj.instrument);if(obj.version!==1||!m||!obj.parameters)throw Error('Invalid preset');let p=defaults(m);for(const d of [...m.params,...appearance])if(Number.isFinite(obj.parameters[d.name]))p[d.name]=clamp(Math.round(obj.parameters[d.name]/d.step)*d.step,d.min,d.max);if(Number.isInteger(obj.parameters.palette))p.palette=clamp(obj.parameters.palette,0,palettes.length-1);for(const key of ['yaw','pitch'])if(Number.isFinite(obj.parameters[key]))p[key]=clamp(obj.parameters[key],-TAU,TAU);stateByMode[m.id]=p;berylByMode[m.id]=validatedBeryl(m,obj.beryllus);choose(m);status('Preset loaded.')}catch{status('Could not load that preset.')}e.target.value=''};
 $('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}
  if(!canvas.captureStream||!window.MediaRecorder)return status('Recording is not supported in this browser; PNG still works.');
  const candidates=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x));
  let stream;const recordedMode=active.id;try{stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:7000000}:{videoBitsPerSecond:7000000});recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';if(recordChunks.length)download(new Blob(recordChunks,{type}),'cusan-'+recordedMode+'-'+stamp()+'.'+(type.includes('mp4')?'mp4':'webm'));stream.getTracks().forEach(t=>t.stop());$('record').textContent='● Record';$('record').classList.remove('recording');status('Recording finished.');recorder=null};recorder.onerror=()=>{status('Recording error.');if(recorder&&recorder.state==='recording')recorder.stop()};recorder.start(500);if(!playing){playing=true;updatePlay();invalidate()}$('record').textContent='■ Stop';$('record').classList.add('recording');status('Recording canvas — press Stop to save.')}catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;status('Could not start the recording.')}};
-let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
+let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e)});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();

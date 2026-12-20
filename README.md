@@ -30,6 +30,11 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 **Nexus Infinitus:** use a low flight speed and zero phase staggering to see the cells move in unison, or increase staggering to introduce a periodic phase pattern. Drag to look around; cell overlap controls the silhouettes, not mathematical topological interlocking. The lattice extends procedurally; the renderer shows only a finite neighborhood.
 
+
+## Beryllus — the coincidence lens
+
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the eleven instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+
 ## Play
 
 - Select an instrument; each has independent geometry controls and remembers its settings while the page is open.

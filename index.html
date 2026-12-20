@@ -30,7 +30,7 @@
       <noscript><div class="fallback">Enable JavaScript to make the geometry come alive.</div></noscript>
     </div>
     <div class="transport">
-      <div class="button-group"><button id="play" title="Pause or play">❚❚ Pause</button><button id="reset-view" class="secondary">Reset view</button><button id="full" class="secondary">⛶ Fullscreen</button></div>
+      <div class="button-group"><button id="play" title="Pause or play">❚❚ Pause</button><button id="reset-view" class="secondary">Reset view</button><button id="full" class="secondary">⛶ Fullscreen</button><button id="beryl-toggle" class="secondary" aria-pressed="false" title="Toggle the Beryllus comparison lens">◉ Beryllus</button></div>
       <div class="button-group"><button id="record" class="secondary">● Record</button><button id="png" class="accent">↓ PNG</button></div>
     </div>
     <div class="interpretation"><div><h3>THE GEOMETRY</h3><p id="history"></p></div><div><h3>THE ARTWORK</h3><p id="interpretive"></p></div></div>
@@ -44,6 +44,19 @@
     <h3>Appearance</h3>
     <div id="palette" class="palette" role="group" aria-label="Color palette"></div>
     <div id="appearance-controls"></div>
+    <section id="beryl-controls" class="beryl-panel" hidden aria-label="Beryllus lens controls">
+      <h3>BERYLLUS · THE COINCIDENCE LENS</h3>
+      <p>Compare opposite parameter values inside the lens. Inspired by Cusa’s <i>On the Beryl</i>.</p>
+      <label class="control-label" for="beryl-param">Compare parameter</label><select id="beryl-param"></select>
+      <p id="beryl-range" class="beryl-range"></p>
+      <label class="control-label" for="beryl-layers">Comparison</label><select id="beryl-layers"><option value="2">Minimum + maximum</option><option value="3">Minimum + current + maximum</option></select>
+      <div class="control"><label class="control-label" for="beryl-radius">Lens diameter <output id="beryl-radius-out"></output></label><input id="beryl-radius" type="range" min="12" max="94" step="1"></div>
+      <div class="control"><label class="control-label" for="beryl-bias">Maximum weighting <output id="beryl-bias-out"></output></label><input id="beryl-bias" type="range" min="0" max="100" step="1"></div>
+      <label class="beryl-check"><input id="beryl-move" type="checkbox" checked> Drag moves the lens (off: rotate art)</label>
+      <div class="control"><label class="control-label" for="beryl-x">Lens X <output id="beryl-x-out"></output></label><input id="beryl-x" type="range" min="0" max="100" step="1"></div>
+      <div class="control"><label class="control-label" for="beryl-y">Lens Y <output id="beryl-y-out"></output></label><input id="beryl-y" type="range" min="0" max="100" step="1"></div>
+      <button id="beryl-center" class="secondary small">Center lens</button>
+    </section>
     <div class="rule"></div>
     <div class="button-group wide"><button id="save" class="secondary">Save preset</button><button id="load" class="secondary">Load preset</button></div>
     <input type="file" id="preset-file" accept=".json,application/json" hidden>
