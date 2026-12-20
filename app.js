@@ -1,8 +1,14 @@
 'use strict';
-/* Cusan Theology: eight geometrical meditations, not interchangeable effects.
+/* Cusan Theology: nine geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
+const witnessPairs=[
+ {name:'Circle / Triangle',a:'CIRCLE',b:'TRIANGLE',x:y=>Math.sqrt(Math.max(0,1-y*y)),z:y=>(1-y)/2},
+ {name:'Diamond / Hourglass',a:'DIAMOND',b:'HOURGLASS',x:y=>1-Math.abs(y),z:y=>.16+.84*Math.pow(Math.abs(y),1.65)},
+ {name:'Lens / Crown',a:'LENS',b:'CROWN',x:y=>Math.pow(Math.max(0,1-y*y),.88),z:y=>.15+.7*Math.pow(Math.max(0,1-y*y),.4)+.11*Math.cos(y*Math.PI*3)},
+ {name:'Bell / Spindle',a:'BELL',b:'SPINDLE',x:y=>Math.pow((1-y)/2,.65)*(.65+.35*Math.cos((y+1)*Math.PI/2)),z:y=>Math.pow(Math.max(0,1-y*y),.28)}
+];
 const modes=[
  {id:'docta',name:'Docta Ignorantia',short:'Learned ignorance',ref:'De docta ignorantia · I.3',title:'The Unreachable Circle',subtitle:'The more precise the approximation, the less visible its imperfection.',
   history:'Cusa compares finite human knowledge to a polygon inscribed in a circle: adding vertices makes it more like the circle without ever making a finite polygon identical to it.',
@@ -43,7 +49,12 @@ const modes=[
   history:'This is a contemporary artwork inspired by Cusa’s decentered cosmos and the limits of finite representation. Cusa did not propose a four-dimensional lattice or this geometry.',
   art:'A projected hypercube occupies every site of a repeating three-dimensional lattice. The cells turn through fourth-dimensional rotations, either in unison or as a repeating phase pattern. Fly through them, change your viewpoint, and let their silhouettes overlap. Only a finite neighborhood is rendered.',
   icon:'<path d="M3 8 16 3 29 8 16 13ZM3 8V23L16 29V13M16 29 29 23V8M14 19 27 14 37 19 27 24ZM14 19V32L27 37V24M27 37 37 32V19"/>',
-  params:[param('reach','Lattice depth',2,5,1,4),param('interlock','Cell overlap',25,100,1,73),param('fold','Fourth-dimensional angle',0,360,1,34,v=>v+'°'),param('sync','Phase staggering',0,100,1,0),param('flight','Through the lattice',0,100,1,35),param('bridge','Spatial connections',0,100,1,28)]}
+  params:[param('reach','Lattice depth',2,5,1,4),param('interlock','Cell overlap',25,100,1,73),param('fold','Fourth-dimensional angle',0,360,1,34,v=>v+'°'),param('sync','Phase staggering',0,100,1,0),param('flight','Through the lattice',0,100,1,35),param('bridge','Spatial connections',0,100,1,28)]},
+ {id:'visio',name:'Visio Dei',short:'The impossible witness',ref:'De visione Dei · Preface / ch. 1',title:'The Impossible Witness',subtitle:'Two incompatible silhouettes. One unchanging object.',
+  history:'In The Vision of God, Cusa asks monks to move around an icon whose gaze appears directed toward each observer. The exercise uses different viewpoints to contemplate a vision beyond any single human standpoint.',
+  art:'An elliptic cross-section sculpture has two independently prescribed orthographic silhouettes. Witness A and Witness B look at the very same solid from perpendicular angles. Rotate between them to discover the connecting geometry. This is our modern optical experiment, not Cusa’s original icon.',
+  icon:'<path d="M2 20Q20 1 38 20Q20 39 2 20Z"/><circle cx="20" cy="20" r="8"/><path d="M20 12 26.9 24H13.1Z"/>',
+  params:[param('pair','Silhouette pairing',0,3,1,0,v=>witnessPairs[v].name),param('view','Witness angle',0,360,1,0,v=>v+'°'),param('orbit','Automatic orbit',0,100,1,38),param('rings','Cross-section rings',4,64,1,32),param('ribs','Longitudinal ribs',4,48,1,28),param('torsion','Twisting filaments',0,100,1,32),param('outline','Silhouette luminosity',0,100,1,65)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -69,6 +80,7 @@ function renderUI(){
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
  const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
+ $('witness-actions').style.display=active.id==='visio'?'':'none';
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -194,7 +206,35 @@ function nexus(t){
  ctx.globalAlpha=1;
  return count+' CELLS · 4D → 3D LATTICE → 2D';
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus};
+
+// An orthographic ambiguity, not a mesh morph: x/y and z/y outlines are fixed.
+function visio(t){
+ const pair=witnessPairs[s.pair],angle=s.view*Math.PI/180+s.yaw+t*s.orbit/100*.62,pitch=s.pitch;
+ const cy=Math.cos(angle),sy=Math.sin(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const view=p=>{let [x,y,z]=p;let xx=x*cy+z*sy,zz=-x*sy+z*cy;return [centerX+xx*scale,centerY-(y*cp-zz*sp)*scale,zz*cp+y*sp]};
+ const N=s.rings,R=s.ribs,tw=s.torsion/100*TAU*1.35;
+ const surface=(y,q)=>view([pair.x(y)*Math.cos(q),y,pair.z(y)*Math.sin(q)]);
+ // Cross-sections verify both profiles while the filaments wind around the same surface.
+ for(let j=0;j<=N;j++){const u=j/N,y=2*u-1,points=[];
+   for(let i=0;i<=72;i++)points.push(surface(y,i/72*TAU));
+   path(points,color(u*.77+.06*Math.sin(t*.25)),.42+.18*Math.sin(Math.PI*u),.85,true);
+ }
+ for(let j=0;j<R;j++){const u=j/R,points=[];
+   for(let i=0;i<=112;i++){const v=i/112,y=2*v-1,q=u*TAU+tw*(v-.5)+t*.19*s.torsion/100;points.push(surface(y,q))}
+   path(points,color(u+.07*Math.sin(t*.2)),.68,1.05);
+ }
+ // The horizontal-view support function of an ellipse is sqrt((rx*cos a)^2+(rz*sin a)^2).
+ // It is valid at every yaw, and equals the prescribed profile at the two witness angles.
+ if(s.outline>0&&Math.abs(pitch)<1e-6){const left=[],right=[];
+   for(let i=0;i<=180;i++){let y=2*i/180-1,r=Math.hypot(pair.x(y)*cy,pair.z(y)*sy);
+     left.push([centerX-r*scale,centerY-y*scale]);right.push([centerX+r*scale,centerY-y*scale])}
+   path([...left,...right.reverse()],color(.92),s.outline/100,1.85,true);
+ }
+ const deg=((angle*180/Math.PI)%360+360)%360,axis=Math.round(deg/90)%4;
+ const aligned=Math.abs(deg-Math.round(deg/90)*90)<.6&&Math.abs(pitch)<.006;
+ return aligned?'WITNESS '+(axis%2?'B · '+pair.b:'A · '+pair.a):'ONE SOLID · '+deg.toFixed(1)+'° VIEW';
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio};
 function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phase*Math.PI/180;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  const fade=dirty?1:1-s.trails/100*.91;ctx.fillStyle='rgba(7,6,13,'+fade+')';ctx.fillRect(0,0,w,h);
@@ -207,6 +247,8 @@ function frame(now){raf=0;if(document.hidden||!visible){last=0;return}if(!last)l
 function startLoop(){if(!raf&&!document.hidden&&visible&&ctx)raf=requestAnimationFrame(frame)}
 $('play').onclick=()=>{playing=!playing;last=0;updatePlay();invalidate()};$('reset-view').onclick=()=>{s.yaw=0;s.pitch=0;s.zoom=95;renderUI();invalidate()};
 $('reset').onclick=()=>{stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
+function setWitness(degrees){if(active.id!=='visio')return;s.view=degrees;s.orbit=0;s.yaw=0;s.pitch=0;renderUI();invalidate();status('Witness '+(degrees===0?'A':'B')+' · same geometry, perpendicular viewpoint.')}
+$('witness-a').onclick=()=>setWitness(0);$('witness-b').onclick=()=>setWitness(90);
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};

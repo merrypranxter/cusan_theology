@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Eight instruments
+## Nine instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -18,6 +18,9 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Figura P — The Pyramids of Light** | Opposed pyramids depict interpenetrating degrees of unity and otherness (*On Conjectures*, I.9–10). | Counter-rotating square cross-sections build opposed pyramidal fields, with adjustable overlap. |
 | **Murus Paradisi — The Wall of Paradise** | The wall of the coincidence of opposites marks the boundary of ordinary reason (*The Vision of God*, 9–11). | A modern 4D hypercube projected into 3D and then 2D. Rotation transforms apparent inside and outside. Cusa did not describe tesseracts. |
 | **Nexus Infinitus — The Everywhere Machine** | A speculative extension of the decentered cosmos and limits of representation, not a historical Cusan diagram. | Periodic 3D lattice with a 4D hypercube projected at each site; synchronized or staggered rotations, continuous traversal, optional spatial connections, and depth-clipped perspective. |
+| **Visio Dei — The Impossible Witness** | The all-seeing icon exercise in *The Vision of God*, preface and first chapter (see [Stanford Encyclopedia of Philosophy, §2.3.1](https://plato.stanford.edu/entries/cusanus/#IcoWal)). | One sculptural surface with two independently prescribed silhouettes at orthogonal viewing angles. |
+
+**Visio Dei:** choose Witness A or B for exact, level orthographic views; drag or turn on automatic orbit to see the same solid between them. For an elliptical cross-section with radii `rx(y)` and `rz(y)`, the apparent half-width at yaw `a` is `sqrt((rx cos a)^2 + (rz sin a)^2)`. Thus at 0° the width is `rx`; at 90° it is `rz`. Twisting the filaments leaves the profiles unchanged. The outline is only drawn for level views. This artwork is not a recreation of the icon.
 
 **Nexus Infinitus:** use a low flight speed and zero phase staggering to see the cells move in unison, or increase staggering to introduce a periodic phase pattern. Drag to look around; cell overlap controls the silhouettes, not mathematical topological interlocking. The lattice extends procedurally; the renderer shows only a finite neighborhood.
 
