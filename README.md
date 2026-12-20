@@ -1,0 +1,56 @@
+# Cusan Theology
+
+**Mathematics as a doorway, not a conclusion.**
+
+An open generative art studio by **Astral Trash (Merry)**, inspired by the mathematical theology of Nicholas of Cusa (1401–1464). What happens when a fifteenth-century cardinal's geometrical thought experiments become living, manipulable works of art?
+
+This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
+
+## Seven instruments
+
+| Instrument | Cusa's idea | Artistic mechanism |
+| --- | --- | --- |
+| **Docta Ignorantia — The Unreachable Circle** | Learned ignorance: finite approximation never attains absolute precision (*On Learned Ignorance*, I.3). | Rotating nested regular polygons converge toward a reference circle. The inscribed area ratio is exactly `n sin(2π/n)/(2π)`. |
+| **Coincidentia — The Infinite Tangent** | The coincidence of opposites at infinity, illustrated by increasingly large circles (*On Learned Ignorance*, I.13). | Tangent circular arcs expand at logarithmically distributed radii. Curvature is `1/R`; their local sagitta is `R − sqrt(R² − x²)`. Finite arcs remain curved. |
+| **Trinitas Geometrica — One Form, Many Faces** | Analogical unity of the infinite line, triangle, circle and sphere (*On Learned Ignorance*, I.13–15). | A collapsed radial triangular contour unfolds, rounds into a circle, then sweeps into spherical meridians. A finite visual morph, not a proof of identity. |
+| **Complicatio — All Things in One** | Enfolding and unfolding: unity enfolds multiplicity (*On Learned Ignorance*, II.3). | A finite recursive branching system unfolds from one seed; descendants inherit scale and rotation rules. |
+| **Circumferentia — The Center Is Everywhere** | No exact physical center or outer boundary of the cosmos (*On Learned Ignorance*, II.11–12). | A periodic lattice streams past the observer, making every repeated site equivalent under lattice translation. This is a modern model, not Cusa's cosmology. |
+| **Figura P — The Pyramids of Light** | Opposed pyramids depict interpenetrating degrees of unity and otherness (*On Conjectures*, I.9–10). | Counter-rotating square cross-sections build opposed pyramidal fields, with adjustable overlap. |
+| **Murus Paradisi — The Wall of Paradise** | The wall of the coincidence of opposites marks the boundary of ordinary reason (*The Vision of God*, 9–11). | A modern 4D hypercube projected into 3D and then 2D. Rotation transforms apparent inside and outside. Cusa did not describe tesseracts. |
+
+## Play
+
+- Select an instrument; each has independent geometry controls and remembers its settings while the page is open.
+- Play or pause time, drag the artwork to change its orientation or viewpoint, and adjust the palette, magnification, line weight, luminosity, temporal echoes, and phase.
+- **Random** makes a new composition within the active geometry; **Mutate** makes a smaller related variation. **Reset** restores the instrument defaults.
+- Export PNGs, save/load portable JSON presets, and record silent canvas video in a browser-supported format (MP4 or WebM). Canvas video recording and fullscreen may not be available on every device.
+- The art is generated entirely in your browser. Nothing is sent to a server.
+
+## Run or remix
+
+There are no npm dependencies and no build step. Clone or download this repository and open `index.html` in a modern browser, or serve it locally:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then visit http://localhost:8000. For GitHub Pages, publish the root of the main branch in the repository's Pages settings. For a static hosting service, use the repository root as the publish directory with no build command.
+
+- `index.html`: instrument studio and accessible UI
+- `style.css`: responsive studio layout
+- `app.js`: mode descriptors, parameter ranges, geometry, animation, and export
+
+To add an instrument, add a descriptor to `modes`, a drawing function to `drawings`, and a historical note that clearly separates Cusa's actual ideas from your artistic extension. Use finite sampling, bounded recursion and reasonable rendering budgets to keep the studio mobile-friendly.
+
+Fork it. Break it. Make things Cusa couldn't have imagined. Contributions and remixes are welcome.
+
+## Reading Cusa
+
+- Stanford Encyclopedia of Philosophy, [Nicholas of Cusa](https://plato.stanford.edu/entries/cusanus/).
+- [De docta ignorantia / On Learned Ignorance](https://www.upf.edu/en/web/cercca/ignorancia), primary text and project resources.
+- [De coniecturis / On Conjectures](https://www.cusanus-portal.de/pdf/englisch/coni/coni_183.pdf), English translation.
+- [De visione Dei / The Vision of God (selections)](https://www.mvdougherty.com/REN/Cusa_De_Visione_Dei_SELECTIONS.pdf).
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright 2026 Astral Trash (Merry).
