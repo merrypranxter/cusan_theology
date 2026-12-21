@@ -11,3 +11,5 @@
 .beryl-panel[hidden]{display:none}.beryl-panel p{color:var(--muted);font-size:12px;line-height:1.5;margin:8px 0 14px}.beryl-panel select{width:100%;margin:6px 0 12px;padding:8px 6px;background:#211d2d;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px}.beryl-panel .beryl-range{font-family:monospace;color:var(--gold);font-size:10px;overflow-wrap:anywhere;margin-top:-4px}.beryl-check{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.4;color:var(--muted)}.beryl-check input{accent-color:var(--gold);flex:none}.beryl-panel h3{line-height:1.5}
 
 #posse-actions button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#342a22}
+
+#globi-actions button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#342a22}

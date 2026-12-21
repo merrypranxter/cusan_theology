@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: fourteen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: fifteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -79,7 +79,12 @@ const modes=[
   history:'Cusa uses the example of a rapidly spinning top to contemplate how maximal motion and rest might coincide. Infinite speed is a metaphysical analogy; the finite optical mechanisms in this instrument are a modern interpretation.',
   art:'A rotationally symmetric three-dimensional rotor is drawn at its true phase, averaged over an exposure interval, or reconstructed at the apparent speed of a sampled observation. At an alias resonance, the sampled orientation is identical at every sample even though the rotor rotates. No flashing light or physical strobe is used.',
   icon:'<ellipse cx="20" cy="18" rx="16" ry="7"/><path d="M4 18 20 36 36 18M20 2V36M8 9Q20 2 32 9M11 26H29"/>',
-  params:[param('rpm','True rotation speed',0,1200,1,120,v=>v+' rpm'),param('sampleRate','Observation samples / sec',1,30,1,12,v=>v+' Hz'),param('symmetry','Rotational symmetry',2,12,1,6,v=>v+'-fold'),param('lock','Resonance lock',0,1,1,0,v=>v?'Locked to rest':'Free rotation'),param('display','Observation',0,3,1,3,v=>['True motion','Exposure','Apparent motion','Compare'][v]),param('exposure','Exposure interval',0,500,5,250,v=>v+' ms'),param('samples','Exposure samples',4,28,1,16),param('rings','Rotor cross-sections',4,18,1,10),param('fluting','Contour fluting',0,100,1,72),param('twist','Height-dependent twist',0,100,1,48),param('tilt','Axial viewing angle',0,90,1,44,v=>v+'°'),param('guide','Stationary reference',0,100,1,36)]}
+  params:[param('rpm','True rotation speed',0,1200,1,120,v=>v+' rpm'),param('sampleRate','Observation samples / sec',1,30,1,12,v=>v+' Hz'),param('symmetry','Rotational symmetry',2,12,1,6,v=>v+'-fold'),param('lock','Resonance lock',0,1,1,0,v=>v?'Locked to rest':'Free rotation'),param('display','Observation',0,3,1,3,v=>['True motion','Exposure','Apparent motion','Compare'][v]),param('exposure','Exposure interval',0,500,5,250,v=>v+' ms'),param('samples','Exposure samples',4,28,1,16),param('rings','Rotor cross-sections',4,18,1,10),param('fluting','Contour fluting',0,100,1,72),param('twist','Height-dependent twist',0,100,1,48),param('tilt','Axial viewing angle',0,90,1,44,v=>v+'°'),param('guide','Stationary reference',0,100,1,36)]},
+ {id:'globi',name:'Ludus Globi',short:'The game of spheres',ref:'De ludo globi · 1463',title:'The Curving Path to the Center',subtitle:'Every throw is a different approach.',
+  history:'Cusa invented a game in which an irregular, concave ball rolls along a curved path toward a target of ten concentric circles. He used the game as a philosophical analogy for the course of a life and its orientation toward the center.',
+  art:'A modern top-down rolling sketch uses a decelerating velocity and signed, oscillating turn curvature to stylize the bias of an imperfect ball. Aim and roll toward the center or let a sequence of divergent throws accumulate into luminous trajectory art. This is not a physically exact rigid-body simulation.',
+  icon:'<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="5"/><path d="M20 36Q2 21 20 20"/><circle cx="20" cy="36" r="2.5"/>',
+  params:[param('driver','Rolling mode',0,1,1,1,v=>v?'Automatic trajectory art':'Manual throws'),param('power','Throw power',0,100,1,58,v=>v+'%'),param('aim','Aim angle',-90,90,1,0,v=>v+'°'),param('eccentricity','Ball eccentricity',0,100,1,56),param('spin','Spin bias',-100,100,1,26),param('friction','Surface resistance',10,100,1,41),param('wobble','Rolling irregularity',0,100,1,58),param('count','Visible throws',1,24,1,15),param('variation','Automatic variation',0,100,1,75),param('cadence','Automatic cadence',15,100,1,65),param('board','Target visibility',0,100,1,48),param('preview','Predicted trajectory',0,100,1,45)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -107,16 +112,16 @@ let w=0,h=0,unit=1,scale=1,centerX=0,centerY=0,dpr=1;
 const invalidate=()=>{dirty=true;startLoop()};
 const status=msg=>{$('status').textContent=msg};
 function resize(){if(!ctx)return;const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2.4e6/Math.max(1,r.width*r.height)));w=Math.max(1,Math.round(r.width*dpr));h=Math.max(1,Math.round(r.height*dpr));canvas.width=w;canvas.height=h;centerX=w/2;centerY=h/2;unit=Math.min(w,h)*.4;dirty=true;startLoop()}
-function choose(mode){active=mode;s=stateByMode[mode.id];time=0;renderUI();invalidate()}
+function choose(mode){if(active.id==='globi')globiFinish();active=mode;s=stateByMode[mode.id];time=0;renderUI();invalidate()}
 function renderUI(){
  const modeScroll=$('modes').scrollLeft;
  $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
  $('modes').scrollLeft=modeScroll;
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
- const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();invalidate()};wrap.append(label,input);return wrap}))};
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();updatePosseUI();
+ updateBerylUI();updatePosseUI();updateGlobiUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -661,7 +666,122 @@ function possest(t){
  const signed=(speed.alias>0?'+':'')+(speed.alias*60).toFixed(1);
  return 'TRUE '+(speed.trueHz*60).toFixed(1)+' RPM · APPARENT '+signed+' RPM'+(speed.alias===0?' · RESONANCE':'');
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest};
+
+// A bounded deterministic rolling sketch; curvature is per unit traveled distance,
+// not an attempt at solving an actual non-spherical rigid body's contact forces.
+const globiGame={throws:[],current:null,dragging:false},globiCache=new Map();
+const globiStart=[0,-.985],globiRadius=1.05;
+function globiRoll(config){
+ const v0=config.power/100*1.90,drag=.48+config.friction/100*1.18,T=v0/drag,steps=Math.max(1,Math.min(600,Math.ceil(T*110)));
+ const points=[{x:globiStart[0],y:globiStart[1],heading:Math.PI/2+config.aim*Math.PI/180,t:0,distance:0}];
+ let x=globiStart[0],y=globiStart[1],heading=points[0].heading,distance=0;
+ const ecc=config.eccentricity/100,wobble=config.wobble/100;
+ const bend=ecc*(.42+config.spin/100*2.75);
+ const dt=T/steps;
+ for(let i=0;i<steps;i++){
+   const time=(i+.5)*dt,v=Math.max(0,v0-drag*time),ds=v*dt;
+   const k=bend+ecc*wobble*1.60*Math.sin((distance+ds*.5)*(7+Math.abs(config.spin/100)*7)+config.spin*.032);
+   const da=k*ds;heading+=da*.5;x+=Math.cos(heading)*ds;y+=Math.sin(heading)*ds;heading+=da*.5;distance+=ds;
+   points.push({x,y,heading,t:(i+1)*dt,distance});
+ }
+ const end=points[points.length-1],dist=Math.hypot(end.x,end.y),score=dist>globiRadius?0:clamp(10-Math.floor(dist/globiRadius*10),1,10);
+ return {points,duration:T,score,dist,launch:{...config}};
+}
+function globiCached(config){
+ const key=['power','aim','eccentricity','spin','friction','wobble'].map(k=>config[k]).join(':');
+ if(globiCache.has(key))return globiCache.get(key);
+ const roll=globiRoll(config);if(globiCache.size>=96)globiCache.delete(globiCache.keys().next().value);globiCache.set(key,roll);return roll;
+}
+function globiFinish(){
+ if(globiGame.current){globiGame.throws.push(globiGame.current.roll);if(globiGame.throws.length>24)globiGame.throws.shift();globiGame.current=null}
+}
+function globiClear(){
+ globiGame.throws=[];globiGame.current=null;globiGame.dragging=false;
+}
+function updateGlobiUI(){
+ const show=active.id==='globi';$('globi-actions').style.display=show?'':'none';
+ if(show)$('globi-auto').setAttribute('aria-pressed',String(!!s.driver));
+}
+function globiSetControl(key){
+ const input=$('control-'+key),out=$('value-'+key),p=active.params.find(p=>p.name===key);
+ if(input)input.value=s[key];if(out)out.textContent=p?.format?p.format(s[key]):s[key];
+}
+function globiThrow(){
+ if(active.id!=='globi')return;globiFinish();globiGame.dragging=false;s.driver=0;
+ globiGame.current={roll:globiRoll(s),start:time};
+ globiSetControl('driver');updateGlobiUI();invalidate();
+ if(!playing){playing=true;updatePlay();invalidate()}status('Throw launched. Drag on the target to aim another, or adjust the controls.');
+}
+function globiAim(e){
+ if(active.id!=='globi')return;
+ const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const currentScale=unit*s.zoom/100;
+ const x=((e.clientX-rect.left)/rect.width*w-centerX)/currentScale;
+ const y=(centerY-(e.clientY-rect.top)/rect.height*h)/currentScale;
+ const dx=x-globiStart[0],dy=y-globiStart[1],distance=Math.hypot(dx,dy);
+ if(distance>.015){
+   let a=Math.atan2(dy,dx)-Math.PI/2;a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+   s.aim=clamp(Math.round(a*180/Math.PI),-90,90);
+   // The straight-line aiming distance estimates the energy needed; bias may curve it away.
+   const resistance=.48+s.friction/100*1.18;
+   s.power=clamp(Math.round(Math.sqrt(2*resistance*distance)/1.9*100),0,100);
+ }
+ s.driver=0;globiGame.dragging=true;globiSetControl('aim');globiSetControl('power');globiSetControl('driver');updateGlobiUI();invalidate();
+}
+function globiAutoConfig(config,sequence){
+ const f=config.variation/100,phase=sequence*2.399963229728653;
+ return {...config,
+   power:clamp(config.power+f*27*Math.sin(phase*.79),0,100),
+   aim:clamp(config.aim+f*86*Math.sin(phase),-90,90),
+   eccentricity:clamp(config.eccentricity+f*30*Math.cos(phase*1.31),0,100),
+   spin:clamp(config.spin+f*100*Math.sin(phase*.47+1),-100,100),
+   wobble:clamp(config.wobble+f*22*Math.cos(phase*.66),0,100)};
+}
+function globi(t){
+ const view=([x,y])=>[centerX+x*scale,centerY-y*scale],glow=.35+s.glow*.65/100;
+ const [sx,sy]=view(globiStart),[cx,cy]=view([0,0]);
+ if(s.board>0){
+   for(let i=10;i>=1;i--){const r=scale*globiRadius*i/10;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.globalAlpha=s.board/100*(i===10?.70:.32)*glow;ctx.strokeStyle=color((10-i)/10*.70+.1);ctx.lineWidth=Math.max(.45,dpr*s.stroke/100*(i===10?1.3:.68));ctx.stroke()}
+   dot(cx,cy,2.8*dpr,'#fff7d5',s.board/100*.9);dot(sx,sy,2*dpr,'#d5b879',s.board/100*.7);
+ }
+ function trace(roll,elapsed,alpha,ball=false){
+   const count=roll.points.length,vs=roll.duration>1e-12?clamp(elapsed/roll.duration,0,1)*(count-1):count-1;
+   const index=Math.floor(vs),frac=vs-index,p=roll.points[index],q=roll.points[Math.min(index+1,count-1)];
+   const end={x:mix(p.x,q.x,frac),y:mix(p.y,q.y,frac),heading:mix(p.heading,q.heading,frac),distance:mix(p.distance,q.distance,frac)};
+   const pts=roll.points.slice(0,index+1).map(p=>view([p.x,p.y]));pts.push(view([end.x,end.y]));
+   const hue=roll.score*.071+.13,c=color(hue);
+   path(pts,c,alpha*.11,4.4);path(pts,c,alpha*.78,1.25);
+   const [x,y]=view([end.x,end.y]);
+   if(ball){
+     const r=scale*.045,e=roll.launch.eccentricity/100,a=end.heading+end.distance*12,points=[];
+     for(let i=0;i<=54;i++){const z=i/54*TAU,rad=r*(1-e*.25*Math.exp(-((Math.cos(z)-1)**2)*7));points.push([x+rad*Math.cos(z+a),y-rad*Math.sin(z+a)])}
+     path(points,'#fdf1ca',.93,1.4,true);dot(x,y,r*.14,c,.9);
+   }else if(vs>=count-1)dot(x,y,Math.max(.8,dpr*1.45),c,alpha*.8);
+ }
+ let info='';
+ if(s.driver){
+   const interval=mix(2.8,.65,s.cadence/100),now=t,epoch=Math.floor(now/interval);
+   for(let i=s.count-1;i>=0;i--){
+     const index=epoch-i,roll=globiCached(globiAutoConfig(s,index)),elapsed=now-index*interval;
+     trace(roll,elapsed,mix(.19,.92,1-i/Math.max(1,s.count-1)),i===0);
+   }
+   info=s.count+' ROLLING HISTORIES · AUTOMATIC';
+ }else{
+   const traces=globiGame.throws.slice(-s.count);
+   for(let i=0;i<traces.length;i++)trace(traces[i],traces[i].duration,mix(.22,.74,(i+1)/Math.max(1,traces.length)));
+   const activeRoll=globiGame.current;
+   if(activeRoll){const elapsed=Math.max(0,time-activeRoll.start);trace(activeRoll.roll,elapsed,.98,true);info=elapsed>=activeRoll.roll.duration?'SCORE '+activeRoll.roll.score+'/10 · DISTANCE '+activeRoll.roll.dist.toFixed(2):'ROLLING…'}
+   else info='AIM & ROLL';
+   if(s.preview>0||globiGame.dragging){
+     const preview=globiCached(s),p=preview.points.map(p=>view([p.x,p.y]));ctx.save();ctx.setLineDash([3*dpr,5*dpr]);path(p,'#cbb4ef',Math.max(s.preview/100,globiGame.dragging?.9:0)*.55,.8);ctx.restore();
+     const end=preview.points[preview.points.length-1];let [x,y]=view([end.x,end.y]);dot(x,y,2.2*dpr,'#d3baf3',Math.max(.2,s.preview/100)*.7);
+   }
+   if(!activeRoll){ctx.beginPath();ctx.arc(sx,sy,scale*.045,0,TAU);ctx.strokeStyle='#f7dca6';ctx.globalAlpha=.8;ctx.lineWidth=Math.max(.6,dpr);ctx.stroke()}
+   info+=' · '+traces.length+' STORED';
+ }
+ ctx.globalAlpha=1;return info;
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -678,8 +798,8 @@ function updateBerylUI(){
  const L=berylByMode[active.id],visible=L.enabled;
  $('beryl-toggle').setAttribute('aria-pressed',String(visible));$('beryl-toggle').textContent=visible?'◉ Beryllus on':'◉ Beryllus';
  $('beryl-controls').hidden=!visible;
- canvas.style.cursor=visible&&L.move||active.id==='posse'?'crosshair':'';
- canvas.setAttribute('aria-label',visible&&L.move?'Animated geometric artwork. Drag to move the Beryllus lens.':active.id==='posse'?'Possibility atlas. Drag to select latent coordinates.':'Animated geometric artwork. Drag to change viewpoint.');
+ canvas.style.cursor=visible&&L.move||(active.id==='posse'||active.id==='globi')?'crosshair':'';
+ canvas.setAttribute('aria-label',visible&&L.move?'Animated geometric artwork. Drag to move the Beryllus lens.':active.id==='posse'?'Possibility atlas. Drag to select latent coordinates.':active.id==='globi'?'Rolling target. Drag to aim and release to throw.':'Animated geometric artwork. Drag to change viewpoint.');
  if(!visible){releaseBeryl();return}
  $('beryl-param').replaceChildren(...active.params.map(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.label;return o}));
  $('beryl-param').value=L.param;$('beryl-layers').value=L.layers;$('beryl-move').checked=L.move;
@@ -743,7 +863,7 @@ function render(){if(!ctx||!w||!h)return;scale=unit*s.zoom/100;let t=time+s.phas
 function frame(now){raf=0;if(document.hidden||!visible){last=0;return}if(!last)last=now;let dt=Math.min(.05,(now-last)/1000);last=now;if(playing){time+=dt*s.speed/55;render()}else if(dirty)render();if(playing||dirty)startLoop()}
 function startLoop(){if(!raf&&!document.hidden&&visible&&ctx)raf=requestAnimationFrame(frame)}
 $('play').onclick=()=>{playing=!playing;last=0;updatePlay();invalidate()};$('reset-view').onclick=()=>{s.yaw=0;s.pitch=0;s.zoom=95;renderUI();invalidate()};
-$('reset').onclick=()=>{berylByMode[active.id]=berylDefaults(active);stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
+$('reset').onclick=()=>{if(active.id==='globi')globiClear();berylByMode[active.id]=berylDefaults(active);stateByMode[active.id]=defaults(active);s=stateByMode[active.id];time=0;renderUI();invalidate();status('Instrument reset.')};
 function setWitness(degrees){if(active.id!=='visio')return;s.view=degrees;s.orbit=0;s.yaw=0;s.pitch=0;renderUI();invalidate();status('Witness '+(degrees===0?'A':'B')+' · same geometry, perpendicular viewpoint.')}
 $('witness-a').onclick=()=>setWitness(0);$('witness-b').onclick=()=>setWitness(90);
 $('beryl-toggle').onclick=()=>{const L=berylByMode[active.id];L.enabled=!L.enabled;updateBerylUI();invalidate();status(L.enabled?'Beryllus on · drag to move the lens.':'Beryllus off.')};
@@ -753,6 +873,9 @@ $('beryl-move').onchange=e=>{berylByMode[active.id].move=e.target.checked;canvas
 for(const key of ['radius','x','y','bias'])$('beryl-'+key).oninput=e=>{const L=berylByMode[active.id];L[key]=Number(e.target.value);berylPositionUI();invalidate()};
 $('beryl-center').onclick=()=>{const L=berylByMode[active.id];L.x=L.y=50;berylPositionUI();invalidate()};
 for(const [id,display] of [['posse-atlas',0],['posse-crystal',1],['posse-overlay',2]])$(id).onclick=()=>{if(active.id!=='posse')return;s.display=display;renderUI();invalidate();};
+$('globi-throw').onclick=()=>globiThrow();
+$('globi-clear').onclick=()=>{if(active.id!=='globi')return;globiClear();s.driver=0;globiSetControl('driver');updateGlobiUI();invalidate();status('Roll history cleared.')};
+$('globi-auto').onclick=()=>{if(active.id!=='globi')return;globiFinish();s.driver=s.driver?0:1;globiSetControl('driver');updateGlobiUI();invalidate()};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -764,8 +887,8 @@ $('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.sto
  if(!canvas.captureStream||!window.MediaRecorder)return status('Recording is not supported in this browser; PNG still works.');
  const candidates=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x));
  let stream;const recordedMode=active.id;try{stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:7000000}:{videoBitsPerSecond:7000000});recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';if(recordChunks.length)download(new Blob(recordChunks,{type}),'cusan-'+recordedMode+'-'+stamp()+'.'+(type.includes('mp4')?'mp4':'webm'));stream.getTracks().forEach(t=>t.stop());$('record').textContent='● Record';$('record').classList.remove('recording');status('Recording finished.');recorder=null};recorder.onerror=()=>{status('Recording error.');if(recorder&&recorder.state==='recording')recorder.stop()};recorder.start(500);if(!playing){playing=true;updatePlay();invalidate()}$('record').textContent='■ Stop';$('record').classList.add('recording');status('Recording canvas — press Stop to save.')}catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;status('Could not start the recording.')}};
-let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};pointer.possibility=active.id==='posse'&&!pointer.lens;canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e);else if(pointer.possibility)possePointer(e)});
-canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}if(pointer.possibility){possePointer(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
+let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};pointer.possibility=active.id==='posse'&&!pointer.lens;pointer.globi=active.id==='globi'&&!pointer.lens;canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e);else if(pointer.possibility)possePointer(e);else if(pointer.globi)globiAim(e)});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}if(pointer.possibility){possePointer(e);return}if(pointer.globi){globiAim(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.id===e.pointerId&&pointer.globi&&active.id==='globi'){globiAim(e);globiThrow()}pointer=null});for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(pointer?.globi){globiGame.dragging=false;invalidate()}pointer=null});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();

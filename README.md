@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Fourteen instruments
+## Fifteen instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -24,6 +24,9 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Non Aliud — The Same Thing Beneath Difference** | Identity and differentiation in Cusa’s *On the Not-Other* (1462). | A graph of local phase exchanges with a conserved sum of unwrapped offsets. |
 | **Posse Ipsum — The Atlas of What Could Be** | Possibility or power itself in *On the Summit of Contemplation* (1464). | A continuous two-coordinate parameter atlas of closed parametric curves, with a selected form and its neighboring possibilities. |
 | **Possest — The Stillness of Motion** | The spinning-top analogy in *Trialogus de possest* (1460), §18–19. | A symmetric rotor comparing true angular motion, exposure averaging, and sampling aliasing. |
+| **Ludus Globi — The Curving Path to the Center** | Cusa's game of a concave, imperfect sphere rolling toward ten concentric circles (*De ludo globi*, 1463). | A deterministic, decelerating, curving two-dimensional roll model with manual throws and an automatic trajectory atlas. |
+
+**Ludus Globi:** aim with the pointer or controls and release or press Roll ball. The model integrates constant deceleration and curvature per unit traveled distance, with an oscillating bias; a zero-eccentricity ball travels straight. It reports the final distance and a modern ten-band score. Automatic mode generates deterministic varied throws, with color tied to target score. Manual histories are capped at 24 rolls and remain in the current browser session; the preset stores the geometry controls, not the session's accumulated throws. The lens compares the predicted trajectories without changing the archived manual rolls. This is an artistic sketch, not exact contact mechanics or a reconstruction of all Cusa's rules. See [Deus Ludus: The Christocentric Games of Nicholas of Cusa and Blaise Pascal](https://onlinelibrary.wiley.com/doi/full/10.1111/heyj.14216).
 
 **Possest:** a rotor with m-fold rotational symmetry has one equivalent orientation every `1/m` revolution. For true frequency f (revolutions/s) and sample rate F (Hz), a continuous apparent rotation matching sample orientations has frequency `f_alias = f - round(m f / F) F/m`. At resonance it becomes zero; on the other side it may be negative. The lock chooses a nonzero resonant true speed. Exposure mode approximates a finite shutter average with weighted geometric samples, reducing full periods by symmetry. Compare juxtaposes live and continuously reconstructed apparent rotational phase. These finite effects do not imply infinite speed, or reproduce an actual flashing strobe. [Background on the spinning-top analogy](https://www.schwabeonline.ch/schwabe-xaveropp/elibrary/media/FBD36EEF66923D8D7CA8BDA49B4B68D4/III__Late_period_Trialogus_de_possest_and_De_apice_theoriae_12480.pdf).
 
@@ -42,7 +45,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the fourteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the fifteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 
