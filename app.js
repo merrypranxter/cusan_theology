@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: fifteen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: sixteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -84,7 +84,12 @@ const modes=[
   history:'Cusa invented a game in which an irregular, concave ball rolls along a curved path toward a target of ten concentric circles. He used the game as a philosophical analogy for the course of a life and its orientation toward the center.',
   art:'A modern top-down rolling sketch uses a decelerating velocity and signed, oscillating turn curvature to stylize the bias of an imperfect ball. Aim and roll toward the center or let a sequence of divergent throws accumulate into luminous trajectory art. This is not a physically exact rigid-body simulation.',
   icon:'<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="5"/><path d="M20 36Q2 21 20 20"/><circle cx="20" cy="36" r="2.5"/>',
-  params:[param('driver','Rolling mode',0,1,1,1,v=>v?'Automatic trajectory art':'Manual throws'),param('power','Throw power',0,100,1,58,v=>v+'%'),param('aim','Aim angle',-90,90,1,0,v=>v+'°'),param('eccentricity','Ball eccentricity',0,100,1,56),param('spin','Spin bias',-100,100,1,26),param('friction','Surface resistance',10,100,1,41),param('wobble','Rolling irregularity',0,100,1,58),param('count','Visible throws',1,24,1,15),param('variation','Automatic variation',0,100,1,75),param('cadence','Automatic cadence',15,100,1,65),param('board','Target visibility',0,100,1,48),param('preview','Predicted trajectory',0,100,1,45)]}
+  params:[param('driver','Rolling mode',0,1,1,1,v=>v?'Automatic trajectory art':'Manual throws'),param('power','Throw power',0,100,1,58,v=>v+'%'),param('aim','Aim angle',-90,90,1,0,v=>v+'°'),param('eccentricity','Ball eccentricity',0,100,1,56),param('spin','Spin bias',-100,100,1,26),param('friction','Surface resistance',10,100,1,41),param('wobble','Rolling irregularity',0,100,1,58),param('count','Visible throws',1,24,1,15),param('variation','Automatic variation',0,100,1,75),param('cadence','Automatic cadence',15,100,1,65),param('board','Target visibility',0,100,1,48),param('preview','Predicted trajectory',0,100,1,45)]},
+ {id:'figu',name:'Figura U',short:'The three worlds',ref:'De coniecturis · I.12–13',title:'The Choirs Within the Worlds',subtitle:'One universe, three worlds, nine orders, twenty-seven subdivisions.',
+  history:'In his diagram U, Cusa represents the intellectual, rational and perceptible worlds as three major circles subdivided into nine and then twenty-seven smaller circles. He reuses this triadic diagram for different kinds of unity and differentiation.',
+  art:'A spatial interpretation of Diagram U packs three contained spheres into each parent. Morph between the aligned diagram and radial packing; rotate the nested planes and reveal matching triadic addresses across the three worlds. The three-dimensional geometry and deeper levels are modern artistic extensions.',
+  icon:'<circle cx="20" cy="20" r="17"/><circle cx="20" cy="8.67" r="5.67"/><circle cx="20" cy="20" r="5.67"/><circle cx="20" cy="31.33" r="5.67"/><circle cx="20" cy="20" r="1.9"/>',
+  params:[param('layout','Aligned → radial',0,100,1,82),param('dimension','Spatial unfolding',0,100,1,78),param('depth','Subdivision levels',1,5,1,4),param('gap','Sphere spacing',0,100,1,8),param('twist','Nested plane rotation',0,100,1,64),param('breathe','Packing oscillation',0,100,1,20),param('shells','Meridians per sphere',0,6,1,4),param('skin','Luminous sphere skins',0,100,1,72),param('veins','Hierarchy filaments',0,100,1,36),param('choir','Corresponding choir',1,9,1,5),param('correspondence','Cross-world resonance',0,100,1,52)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -121,7 +126,7 @@ function renderUI(){
  const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();updatePosseUI();updateGlobiUI();
+ updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -781,7 +786,104 @@ function globi(t){
  }
  ctx.globalAlpha=1;return info;
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi};
+// Figura U: the triadic hierarchy of De coniecturis.
+// Each parent sphere contains three nonintersecting child spheres. The layout
+// interpolates between collinear and equilateral centers, with an exact
+// packing scale recomputed from the farthest center and closest pair.
+function figuraUPacking(amount,gap){
+ const q=clamp(amount,0,1),a=[[0,1,0],[-Math.sqrt(3)/2*q,-.5*q,0],[Math.sqrt(3)/2*q,mix(-1,-.5,q),0]];
+ const A=Math.max(...a.map(p=>Math.hypot(...p)));
+ const D=Math.min(Math.hypot(...a[0].map((v,i)=>v-a[1][i])),Math.hypot(...a[1].map((v,i)=>v-a[2][i])),Math.hypot(...a[2].map((v,i)=>v-a[0][i])));
+ const maxR=D/(2*A+D),r=maxR*(1-clamp(gap,0,1)*.48);
+ // Preserve the tangent packing centers; reducing the radii opens a gap.
+ return {r,centers:a.map(p=>p.map(v=>v*(1-maxR)/A))};
+}
+function figuraURotate([x,y,z],ax,ay,az){
+ let c=Math.cos(az),d=Math.sin(az);[x,y]=[x*c-y*d,x*d+y*c];
+ c=Math.cos(ax);d=Math.sin(ax);[y,z]=[y*c-z*d,y*d+z*c];
+ c=Math.cos(ay);d=Math.sin(ay);[x,z]=[x*c+z*d,-x*d+z*c];return [x,y,z];
+}
+function figuraUNodes(config,t){
+ const depth=config.depth,dim=config.dimension/100,tw=config.twist/100;
+ const q=clamp(config.layout/100+config.breathe/100*.32*Math.sin(t*.64),0,1);
+ const packing=figuraUPacking(q,config.gap/100),nodes=[{p:[0,0,0],r:1,level:0,addr:[],angles:[0,0,0],parent:-1}];
+ for(let i=0;i<nodes.length;i++){
+   const n=nodes[i];if(n.level>=depth)continue;
+   const l=n.level,branch=n.addr.reduce((v,d)=>v*3+d,0);
+   // Orthogonal rotations preserve the exact distances used in packing.
+   const phase=t*.32+l*1.14+branch*1.618;
+   const angles=[dim*(.48+l*.19)*Math.sin(phase),dim*.79*Math.cos(phase*.83),tw*(l*.73+.42*Math.sin(phase))];
+   for(let j=0;j<3;j++){
+     const off=figuraURotate(packing.centers[j],...angles);
+     nodes.push({p:n.p.map((v,k)=>v+n.r*off[k]),r:n.r*packing.r,level:l+1,addr:[...n.addr,j],angles,parent:i});
+   }
+ }
+ return {nodes,q,ratio:packing.r};
+}
+function figuraU(t){
+ const {nodes,ratio}=figuraUNodes(s,t),dim=s.dimension/100,rad=scale*1.08;
+ const yrot=s.yaw+dim*(.38+t*.13),xrot=s.pitch+dim*.26;
+ const view=p=>{const [x,y,z]=figuraURotate(p,xrot,yrot,0);return [centerX+x*rad,centerY-y*rad,z]};
+ const screen=nodes.map(n=>view(n.p)),selected=s.choir-1,second=Math.floor(selected/3),third=selected%3;
+ const matches=n=>n.level===2?n.addr[1]===second:n.level>=3?n.addr[1]===second&&n.addr[2]===third:false;
+ const corr=s.correspondence/100;
+ // Draw the correspondence across all three major worlds, not just one branch.
+ if(corr>0&&s.depth>=2){
+   const level=Math.min(3,s.depth),hits=nodes.map((n,i)=>({n,i})).filter(({n})=>n.level===level&&matches(n));
+   path(hits.map(({i})=>screen[i]),color(.93),corr*.5,1.4);
+ }
+ if(s.veins>0){
+   const lines=s.veins/100;
+   for(let wld=0;wld<3;wld++){
+     ctx.beginPath();
+     for(let i=1;i<nodes.length;i++){
+       const n=nodes[i];if(n.addr[0]!==wld||n.r*rad<2*dpr)continue;
+       const a=screen[n.parent],b=screen[i];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+     }
+     ctx.strokeStyle=color(.1+wld*.34);ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.7);ctx.globalAlpha=lines*.32;ctx.stroke();
+   }
+ }
+ const sorted=nodes.map((n,i)=>({n,i})).sort((a,b)=>screen[a.i][2]-screen[b.i][2]);
+ for(const {n,i} of sorted){
+   const [x,y,z]=screen[i],r=n.r*rad,level=n.level;if(r<.75*dpr)continue;
+   const highlight=matches(n)?corr:0;
+   const hue=level===0?.94:.08+n.addr[0]*.31+n.level*.075+(n.addr.at(-1)-1)*.047;
+   const c=color(hue),alpha=clamp(.42+.50*(1-level/(s.depth+1))+.32*highlight,0,1);
+   const weight=(level===0?1.5:level===1?1.4:1.05)+highlight*.7;
+   if(level>0&&r>4*dpr&&s.skin>0){
+     // Translucent colored rim lighting, bounded to the sphere's silhouette.
+     const glow=ctx.createRadialGradient(x,y,r*.2,x,y,r);
+     const clear=c.replace('rgb(','rgba(').replace(')',',0)');
+     glow.addColorStop(0,clear);glow.addColorStop(.60,clear);glow.addColorStop(.91,c);glow.addColorStop(1,clear);
+     ctx.globalAlpha=s.skin/100*(.12+.14*highlight)*(level===1?1.0:.72);
+     ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+   }
+   ctx.globalAlpha=alpha*(.35+.65*s.glow/100);ctx.strokeStyle=c;ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*weight);
+   // An orthographic silhouette of a sphere is always a true circle.
+   ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+   if(level>0&&highlight>.01&&r>3*dpr){ctx.globalAlpha=highlight*.16;ctx.fillStyle=c;ctx.fill();}
+   ctx.globalAlpha=1;
+   if(r>6*dpr&&dim>.01&&s.shells>0){
+     const segments=r>26*dpr?36:18,meridians=r>14*dpr?s.shells:1;
+     for(let k=0;k<meridians;k++){
+       const points=[],az=k*Math.PI/meridians+t*.13;
+       const ca=Math.cos(az),sa=Math.sin(az);
+       for(let j=0;j<=segments;j++){
+         const a=j/segments*TAU;
+         const v=figuraURotate([Math.cos(a)*ca,Math.sin(a),Math.cos(a)*sa],...n.angles);
+         points.push(view(n.p.map((p,k)=>p+n.r*v[k])));
+       }
+       path(points,c,dim*(.43+highlight*.27)/(1+meridians*.14),.85);
+     }
+   }
+   if(r>4*dpr&&highlight>.05)dot(x,y,Math.max(1.2*dpr,Math.min(r*.095,3.5*dpr)),color(.89),highlight*.85);
+ }
+ ctx.globalAlpha=1;
+ const counts=Array.from({length:s.depth+1},(_,i)=>3**i).join(' → ');
+ return counts+' · '+nodes.length+' SPHERES · r/R '+ratio.toFixed(3)+(corr>.01?' · CHOIR '+s.choir:'');
+}
+
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -876,6 +978,8 @@ for(const [id,display] of [['posse-atlas',0],['posse-crystal',1],['posse-overlay
 $('globi-throw').onclick=()=>globiThrow();
 $('globi-clear').onclick=()=>{if(active.id!=='globi')return;globiClear();s.driver=0;globiSetControl('driver');updateGlobiUI();invalidate();status('Roll history cleared.')};
 $('globi-auto').onclick=()=>{if(active.id!=='globi')return;globiFinish();s.driver=s.driver?0:1;globiSetControl('driver');updateGlobiUI();invalidate()};
+$('figu-diagram').onclick=()=>{if(active.id!=='figu')return;Object.assign(s,{layout:0,dimension:0,depth:3,gap:0,twist:0,breathe:0,shells:0,skin:0,veins:0,correspondence:0,yaw:0,pitch:0});renderUI();invalidate();status('Diagram U · 1, 3, 9, 27 aligned circles.')};
+$('figu-bloom').onclick=()=>{if(active.id!=='figu')return;for(const p of active.params)s[p.name]=p.value;s.yaw=0;s.pitch=0;renderUI();invalidate();status('Spatial bloom · the modern spherical interpretation.')};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -892,3 +996,4 @@ canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();
+
