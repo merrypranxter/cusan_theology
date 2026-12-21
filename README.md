@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Eleven instruments
+## Twelve instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -21,6 +21,9 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Visio Dei — The Impossible Witness** | The all-seeing icon exercise in *The Vision of God*, preface and first chapter (see [Stanford Encyclopedia of Philosophy, §2.3.1](https://plato.stanford.edu/entries/cusanus/#IcoWal)). | One sculptural surface with two independently prescribed silhouettes at orthogonal viewing angles. |
 | **Quodlibet in Quolibet — The Universe Inside the Universe** | Cusa’s account of each thing containing the universe in its own contracted way (*On Learned Ignorance*, II.5). | A recursively replicated cell family and continuous zoom around the fixed point of a selected similarity transformation. |
 | **Catena Hopfiana — The Chain of Every Everywhere** | Modern topology in dialogue with each-in-each, not a historical Cusan diagram. | Actual Hopf fibers on S³, 4D rotations, stereographically projected circles and the pole's straight line. |
+| **Non Aliud — The Same Thing Beneath Difference** | Identity and differentiation in Cusa’s *On the Not-Other* (1462). | A graph of local phase exchanges with a conserved sum of unwrapped offsets. |
+
+**Non Aliud:** neighboring cells carry distinct oscillatory phases. Every edge contributes a signed amount to one endpoint and its negative to the other, so `sum_i(delta_i)=0` (up to floating-point rounding). Individual displayed phases are `Φ(t)+delta_i`; their unwrapped mean is the common reference `Φ(t)`. The graph may be arranged as phyllotaxis, twin spirals or a hexagonal field. Color encodes relative phase and local exchanges; nested cellular contours can be increased from one to five shells. Reveal the shared phase as a common needle or use the reconciliation envelope to align all phase needles periodically while the cells retain independent forms. This is a deliberately constructed mathematical analogue, not a claim that ordinary coupled oscillators necessarily synchronize or that Cusa described such a graph. See [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/cusanus/).
 
 **Catena Hopfiana:** the fiber over a base-sphere coordinate is `(cos η exp(it), sin η exp(i(t+φ)))`. After rotating its orthonormal 4D basis, the two plane coordinates determine the exact projected Euclidean circle. If the pole lies in that plane, the circle projects to a line; otherwise the projected radius is `1/q`, where `q` is the length of the spatial component of the pole-aligned basis vector. The hue represents curvature `q`; depth affects opacity. A finite ball clips near-infinite circles without closing their visible arcs. Every pair of distinct full fibers has linking number of absolute value one; clipped screen strokes cannot display the complete topology. See David W. Lyons, [An Elementary Introduction to the Hopf Fibration](https://nilesjohnson.net/hopf-articles/Lyons_Elem-intro-Hopf-fibration.pdf). The included pole fiber is computed exactly at each rotation, not a decorative straight line.
 
@@ -33,7 +36,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the eleven instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the twelve instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 

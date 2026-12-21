@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: eleven geometrical meditations, not interchangeable effects.
+/* Cusan Theology: twelve geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -64,7 +64,12 @@ const modes=[
   history:'Cusa’s account of each thing in each thing motivates this modern analogy. The Hopf fibration, discovered centuries later, partitions the unit three-sphere into circle fibers; distinct fibers are linked. It was not part of Cusa’s mathematics.',
   art:'Complex phase circles in the unit three-sphere are rotated in four dimensions and stereographically projected into ordinary space. Each fiber becomes a true Euclidean circle except the fiber through the projection pole, which becomes a straight line. Curvature determines the color; camera depth determines the intensity. A finite clipping ball bounds what you see.',
   icon:'<ellipse cx="15" cy="19" rx="10" ry="15" transform="rotate(-32 15 19)"/><ellipse cx="25" cy="21" rx="10" ry="15" transform="rotate(32 25 21)"/><path d="M20 3V37"/>',
-  params:[param('bands','Base-sphere latitude bands',2,10,1,5),param('fibers','Fibers per band',4,22,1,13),param('tilt','4D pole displacement',0,180,1,24,v=>v+'°'),param('rotation','4D rotation speed',0,100,1,38),param('reach','Projection clipping radius',2,12,1,5),param('poleline','Straight infinity fiber',0,100,1,70),param('sheen','Optical halo',0,100,1,60)]}
+  params:[param('bands','Base-sphere latitude bands',2,10,1,5),param('fibers','Fibers per band',4,22,1,13),param('tilt','4D pole displacement',0,180,1,24,v=>v+'°'),param('rotation','4D rotation speed',0,100,1,38),param('reach','Projection clipping radius',2,12,1,5),param('poleline','Straight infinity fiber',0,100,1,70),param('sheen','Optical halo',0,100,1,60)]},
+ {id:'nonaliud',name:'Non Aliud',short:'The Not-Other',ref:'De li non aliud · 1462',title:'The Same Thing Beneath Difference',subtitle:'Every local difference has an equal and opposite contribution somewhere else.',
+  history:'Cusa uses the Not-Other as a name for the divine, exploring identity and the way finite things are distinguished. This network is a modern analogue of an invariant underlying differentiation, not a numerical definition of God.',
+  art:'Each edge exchanges a signed phase contribution between its two neighboring cells. One receives exactly what the other loses, so the sum of their phase offsets stays zero. Although individual forms, colors and motion differ, their unwrapped mean phase follows one common reference. The reconciliation pulse reveals shared alignment without making the cells identical.',
+  icon:'<circle cx="20" cy="20" r="3"/><circle cx="8" cy="8" r="4"/><circle cx="32" cy="8" r="4"/><circle cx="8" cy="32" r="4"/><circle cx="32" cy="32" r="4"/><path d="M11 11 17 17M29 11 23 17M11 29 17 23M29 29 23 23M8 8H32M8 32H32M8 8V32M32 8V32"/>',
+  params:[param('cells','Distinct cells',18,220,1,105),param('layout','Field arrangement',0,2,1,0,v=>['Phyllotaxis','Twin spirals','Hexagonal field'][v]),param('neighbors','Neighbor relations',2,6,1,4),param('discord','Phase difference',0,100,1,82),param('pulse','Reconciliation pulse',0,100,1,100),param('size','Cell scale',25,100,1,88),param('shells','Nested cell shells',1,5,1,3),param('web','Visible exchanges',0,100,1,85),param('reference','Reveal shared phase',0,100,1,22)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -402,7 +407,96 @@ function hopf(t){
  ctx.globalAlpha=1;
  return count+' FIBERS · '+(lines?'INFINITY LINE VISIBLE':'STEREOGRAPHIC CIRCLES')+' · LINKING |1|';
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf};
+
+// Antisymmetric edge exchanges have zero total divergence, independently of topology.
+const nonTopologyCache=new Map(),goldenAngle=Math.PI*(3-Math.sqrt(5));
+function nonTopology(n,layout,neighbors){
+ const key=[n,layout,neighbors].join(':');if(nonTopologyCache.has(key))return nonTopologyCache.get(key);
+ let points=[];
+ if(layout===2){
+   const R=Math.ceil(Math.sqrt(n)*.9)+2;
+   for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)points.push([i+j*.5,j*Math.sqrt(3)/2]);
+   points.sort((a,b)=>(a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1])||Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));
+   points=points.slice(0,n);const max=Math.max(...points.map(p=>Math.hypot(...p)));points=points.map(p=>p.map(v=>v/max));
+ }else for(let i=0;i<n;i++){
+   const r=Math.sqrt((i+.5)/n),angle=layout===1?Math.floor(i/2)*.37+(i%2)*Math.PI:i*goldenAngle;
+   points.push([r*Math.cos(angle),r*Math.sin(angle)]);
+ }
+ const edges=[],seen=new Set(),degrees=Array(n).fill(0);
+ for(let i=0;i<n;i++){
+   const p=points[i],near=[];
+   for(let j=0;j<n;j++)if(i!==j){const q=points[j];near.push([(p[0]-q[0])**2+(p[1]-q[1])**2,j])}
+   near.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   for(const [,j] of near.slice(0,neighbors)){
+     const a=Math.min(i,j),b=Math.max(i,j),hash=a*n+b;if(seen.has(hash))continue;
+     seen.add(hash);edges.push([a,b]);degrees[a]++;degrees[b]++;
+   }
+ }
+ const graph={points,edges,degrees,maxDegree:Math.max(1,...degrees)};
+ if(nonTopologyCache.size>=8)nonTopologyCache.delete(nonTopologyCache.keys().next().value);
+ nonTopologyCache.set(key,graph);return graph;
+}
+function nonPhase(graph,t,discord,pulse){
+ const N=graph.points.length,global=t*.51;
+ const local=Array.from({length:N},(_,i)=>i*goldenAngle+t*(.41+.54*((i*.61803398875)%1)));
+ const envelope=1-pulse/100*Math.pow((1+Math.cos(t*.46-Math.PI))/2,5);
+ const amplitude=discord/100*TAU*envelope/graph.maxDegree,offsets=new Float64Array(N),flux=[];
+ for(const [a,b] of graph.edges){const f=Math.sin(local[b]-local[a]);flux.push(f);offsets[a]+=f*amplitude;offsets[b]-=f*amplitude}
+ const residual=offsets.reduce((sum,v)=>sum+v,0);
+ return {global,local,offsets,flux,envelope,residual};
+}
+function nonaliud(t){
+ const N=s.cells,g=nonTopology(N,s.layout,s.neighbors),field=nonPhase(g,t,s.discord,s.pulse);
+ const turn=s.yaw+t*.035,ca=Math.cos(turn),sa=Math.sin(turn),tilt=.86+.14*Math.cos(s.pitch);
+ const points=g.points.map(([x,y],i)=>{
+   const q=field.local[i],drift=.026;x+=drift*Math.sin(q*.7);y+=drift*Math.cos(q*.61);
+   return [centerX+(x*ca-y*sa)*scale*1.07,centerY-(x*sa+y*ca)*scale*1.07*tilt];
+ });
+ const glow=.35+s.glow*.65/100;
+ if(s.web>0){
+   const paths=Array.from({length:11},()=>[]),sparks=Array.from({length:11},()=>[]);
+   for(let e=0;e<g.edges.length;e++){
+     const [a,b]=g.edges[e],p=points[a],q=points[b],f=field.flux[e]*field.envelope*s.discord/100,k=clamp(Math.round((f+1)*5),0,10);
+     const cx=(p[0]+q[0])/2-(q[1]-p[1])*.20*f,cy=(p[1]+q[1])/2+(q[0]-p[0])*.20*f;
+     paths[k].push([p[0],p[1],cx,cy,q[0],q[1]]);
+     if(Math.abs(f)>.18){let u=((t*.67+e*.173)%1+1)%1;if(f<0)u=1-u;const v=1-u;sparks[k].push([v*v*p[0]+2*v*u*cx+u*u*q[0],v*v*p[1]+2*v*u*cy+u*u*q[1]])}
+   }
+   for(let k=0;k<11;k++)if(paths[k].length){
+     ctx.beginPath();for(const [x,y,cx,cy,xx,yy] of paths[k]){ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,xx,yy)}
+     ctx.strokeStyle=color(k/11);ctx.globalAlpha=s.web/100*(.18+.36*Math.abs(k-5)/5)*glow;ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.76);ctx.stroke();
+     if(sparks[k].length){ctx.beginPath();for(const [x,y] of sparks[k]){const r=Math.max(.6,dpr*.8);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}
+       ctx.fillStyle=color(k/11);ctx.globalAlpha=s.web/100*.64*glow;ctx.fill()}
+   }
+ }
+ const groups=Array.from({length:16},()=>[]),ref=[],base=scale*1.42/Math.sqrt(N)*s.size/100;
+ for(let i=0;i<N;i++){
+   const [x,y]=points[i],offset=field.offsets[i],phase=field.global+offset+turn;
+   const r=base*(.70+.30*((i*.754877666)%1))*(.92+.08*Math.cos(field.local[i]));
+   const petals=3+i%5,hue=clamp(Math.floor((.5+.48*Math.tanh(offset*.85))*16),0,15);
+   groups[hue].push({x,y,r,phase,petals,offset});ref.push([x,y,r]);
+ }
+ for(let k=0;k<16;k++)if(groups[k].length){
+   ctx.beginPath();for(const {x,y,r,phase,petals,offset} of groups[k]){
+     for(let layer=0;layer<s.shells;layer++){
+       const size=r*(1-layer/(s.shells+1)),tw=phase+layer*.18*offset;
+       for(let j=0;j<=36;j++){
+         const a=j/36*TAU,rad=size*(.71+.19*Math.cos(petals*a)+.09*Math.cos((petals+2)*a+layer*.8));
+         const xx=x+rad*Math.cos(a+tw),yy=y-rad*Math.sin(a+tw);if(j===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+       }
+     }
+     ctx.moveTo(x,y);ctx.lineTo(x+r*.92*Math.cos(phase),y-r*.92*Math.sin(phase));
+   }
+   ctx.strokeStyle=color(k/16);ctx.globalAlpha=.075*glow;ctx.lineWidth=Math.max(.6,dpr*s.stroke/100*3.6);ctx.stroke();ctx.globalAlpha=.82*glow;ctx.lineWidth=Math.max(.45,dpr*s.stroke/100);ctx.stroke();
+ }
+ if(s.reference>0){
+   const common=field.global+turn,rx=Math.cos(common),ry=Math.sin(common);
+   ctx.beginPath();for(const [x,y,r] of ref){ctx.moveTo(x-r*.2*rx,y+r*.2*ry);ctx.lineTo(x+r*1.13*rx,y-r*1.13*ry)}
+   ctx.strokeStyle='#e8fff7';ctx.lineWidth=Math.max(.5,dpr*s.stroke/100*.72);ctx.globalAlpha=s.reference/100*.76*glow;ctx.stroke();
+ }
+ ctx.globalAlpha=1;const degrees=((field.global*180/Math.PI)%360+360)%360;
+ return N+' CELLS · MEAN '+degrees.toFixed(1)+'° · Σ OFFSETS '+(Math.abs(field.residual)<1e-8?'0':field.residual.toExponential(1));
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
