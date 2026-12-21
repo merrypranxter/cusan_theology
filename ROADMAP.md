@@ -58,9 +58,11 @@ The order below records the brainstorming directions, not the build order.
 
 ### 6. Amoebae — algebraic bodies and tropical skeletons
 
+**Status:** first prototype shipped as instrument XVIII; Ronkin coupling and ensembles remain research directions.
+
 **Theme:** all-in-all, with a radically different mathematical and aesthetic vocabulary from our circle and fiber instruments.
 
-**First prototype (recommended next):** actual sampled amoebas of low-degree Laurent polynomials p(z,w): map points of p(z,w)=0 in (C*)² to (log|z|, log|w|). For example, solve a linear or quadratic polynomial in w while sampling z by log-radius and argument; omit zero or nonfinite roots. Color the samples by arg z, arg w, root branch, or a derivative. The phase of p itself at an exact zero is undefined. Display the associated max-plus tropical curve as a related, asymptotic reference, not an identical amoeba spine. Expose coefficients, phases, monomial toggles, sample density, and independent display modes.
+**First prototype (implemented):** actual sampled amoebas of low-degree Laurent polynomials p(z,w): map points of p(z,w)=0 in (C*)² to (log|z|, log|w|). For example, solve a linear or quadratic polynomial in w while sampling z by log-radius and argument; omit zero or nonfinite roots. Color the samples by arg z, arg w, root branch, or a derivative. The phase of p itself at an exact zero is undefined. Display the associated max-plus tropical curve as a related, asymptotic reference, not an identical amoeba spine. Expose coefficients, phases, monomial toggles, sample density, and independent display modes.
 
 **Later:** compute a sampled Ronkin function (torus average of log|p|) and investigate its relationship to the amoeba complement; use log regularization near zeros explicitly. Add a coamoeba view and shared coefficient evolution across multiple polynomial bodies, with optional moment coupling. Those dynamics are a designed generative system, not a theorem of mutual containment or guaranteed algebraic/topological coherence. Avoid thousands of high-degree root solves per frame until the bounded baseline works.
 
@@ -74,7 +76,7 @@ The order below records the brainstorming directions, not the build order.
 
 ## Suggested build order
 
-1. Amoebae: strongest new visual vocabulary and feasible real mathematical core.
+1. Amoebae: initial prototype implemented; next, spectral landscapes.
 2. Spectral landscapes: moving contours, extrema exchange, and artist-controlled mode injection.
 3. Sphere inversion: real, striking changes of center; complements existing packing and lattice.
 4. Generative cusp: compact dynamical engine, then optional texture coupling.
@@ -91,4 +93,5 @@ This order is provisional. A surprising, beautiful, mathematically sound small e
 - Use deterministic seeds and numerical invariant tests when possible; random/mutate should create related playable results, not invalid parameters.
 - Validate real mobile interaction, memory, PNG/video output and paused rendering before release. Raster tests alone do not establish Safari compatibility.
 - Keep deployment manual while the project is being developed. No Netlify deployment is required to implement this roadmap.
+
 

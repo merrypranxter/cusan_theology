@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: seventeen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: eighteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -94,7 +94,12 @@ const modes=[
   history:'Cusa proposed comparing measurements made with balances and water clocks to improve finite judgments, while denying that absolute precision is attainable in the material world. His layman values experimental comparison rather than perfect knowledge.',
   art:'Two sets of angular observations measure line integrals of the same hidden density field. Filtered backprojection forms separate images from the finite observations, and their differences become the artwork. Modern tomography is our extension, not Cusa’s technique.',
   icon:'<circle cx="20" cy="20" r="15"/><path d="M4 12 36 28M5 29 35 11M11 4 29 36M28 4 12 36"/><circle cx="20" cy="20" r="5"/>',
-  params:[param('sources','Hidden structures',2,7,1,5),param('seed','Object seed',0,99,1,37),param('views','Measurements per observer',4,48,1,24),param('detectors','Detector resolution',20,80,4,64),param('angleSpan','Angular coverage',15,180,1,68,v=>v+'°'),param('angle','Observation direction',-90,90,1,18,v=>v+'°'),param('noise','Measurement noise',0,100,1,5),param('smoothing','Filter smoothing',0,100,1,24),param('display','Observation',0,4,1,0,v=>['Superposition','Observer A','Observer B','Disagreement','Hidden reference'][v]),param('beams','Scanning beams',0,100,1,56),param('contours','Measured contours',0,100,1,68),param('reference','Reference contours',0,100,1,15)]}
+  params:[param('sources','Hidden structures',2,7,1,5),param('seed','Object seed',0,99,1,37),param('views','Measurements per observer',4,48,1,24),param('detectors','Detector resolution',20,80,4,64),param('angleSpan','Angular coverage',15,180,1,68,v=>v+'°'),param('angle','Observation direction',-90,90,1,18,v=>v+'°'),param('noise','Measurement noise',0,100,1,5),param('smoothing','Filter smoothing',0,100,1,24),param('display','Observation',0,4,1,0,v=>['Superposition','Observer A','Observer B','Disagreement','Hidden reference'][v]),param('beams','Scanning beams',0,100,1,56),param('contours','Measured contours',0,100,1,68),param('reference','Reference contours',0,100,1,15)]},
+ {id:'amoeba',name:'Amoebae',short:'The algebraic bodies',ref:'Quodlibet · contemporary algebraic geometry',title:'The Amoebae of All in All',subtitle:'One equation unfolds into radically different images.',
+  history:'Cusa’s account of each thing containing the whole in a contracted way inspires this experiment in mathematical representation. Polynomial amoebas, coamoebas and tropical geometry were developed long after Cusa; these are modern analogies.',
+  art:'Sample actual complex roots of a quadratic or linear Laurent polynomial in w, across logarithmic radii and phases of z. Display the resulting log-magnitude or argument images, compare the max-plus tropical curve, or lift the phases into spatial ribbons. Monomial amplitudes equal to zero remove their terms.',
+  icon:'<path d="M4 34C10 30 8 24 16 21S25 8 33 5M4 8C12 12 9 21 18 21S26 25 36 34M20 20 20 36"/><circle cx="20" cy="20" r="5"/>',
+  params:[param('display','Representation',0,4,1,1,v=>['Amoeba','Amoeba + tropical','Tropical','Coamoeba','Spatial phase lift'][v]),param('quadratic','w² amplitude',0,200,1,100),param('bZero','w amplitude',5,400,1,195),param('bMinus','z⁻¹w amplitude',0,200,1,150),param('bPlus','zw amplitude',0,200,1,130),param('cZero','Constant amplitude',5,300,1,160),param('cMinus','z⁻¹ amplitude',0,200,1,30),param('cPlus','z amplitude',0,200,1,40),param('cFarMinus','z⁻² amplitude',0,200,1,26),param('cFarPlus','z² amplitude',0,200,1,27),param('phaseB','Mixed terms phase',0,360,1,36,v=>v+'°'),param('phaseC','Other terms phase',0,360,1,113,v=>v+'°'),param('drift','Coefficient phase motion',0,100,1,0),param('range','Logarithmic window',2,6,.1,3.6,v=>v.toFixed(1)),param('samples','Zero sample density',0,100,1,51),param('density','Density exposure',0,100,1,65),param('colorBy','Color encodes',0,3,1,1,v=>['arg z','arg w','Magnitude-ranked root','Log radius'][v]),param('orbit','Palette motion',0,100,1,40),param('threads','Phase trace count',0,32,1,18),param('skeleton','Tropical curve visibility',0,100,1,68),param('lift','Spatial phase height',0,100,1,75),param('guides','Coordinate guides',0,100,1,12)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -128,10 +133,10 @@ function renderUI(){
  $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
  $('modes').scrollLeft=modeScroll;
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
- const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();invalidate()};wrap.append(label,input);return wrap}))};
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();if(active.id==='amoeba'&&p.name==='display')updateAmoebaUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();
+ updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();updateAmoebaUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -1063,7 +1068,176 @@ function mensura(t){
  return s.views+' VIEWS × 2 · '+s.angleSpan+'° EACH · A/B Δ '+d.disagreement.toFixed(1)+'% RMS';
 }
 
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura};
+// Amoebae: sampling the actual zeros of A*w^2+B(z)*w+C(z), with Laurent
+// coefficients in z. Log and Arg are two distinct images of those zeros.
+const amoebaCache=new Map(),amoebaResolution=200;
+const amoAdd=(a,b)=>[a[0]+b[0],a[1]+b[1]],amoMul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],amoAbs=a=>Math.hypot(...a);
+function amoDiv(a,b){const q=b[0]*b[0]+b[1]*b[1];return q>1e-28?[(a[0]*b[0]+a[1]*b[1])/q,(a[1]*b[0]-a[0]*b[1])/q]:null}
+const amoPolar=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
+function amoebaTerms(config,t=0){
+ const phase=config.phaseB*Math.PI/180,phaseC=config.phaseC*Math.PI/180,drift=config.drift/100;
+ const defs=[[0,1,config.bZero,0],[0,2,config.quadratic,0],[-1,1,config.bMinus,-phase],[1,1,config.bPlus,phase],
+ [0,0,config.cZero,phaseC],[-1,0,config.cMinus,-phaseC*.7],[1,0,config.cPlus,phaseC*.45],
+ [-2,0,config.cFarMinus,phaseC*1.7+Math.PI*.3],[2,0,config.cFarPlus,-phaseC*1.3-Math.PI*.22]];
+ return defs.filter(d=>d[2]>0).map(([i,j,a,p],k)=>({i,j,amp:a/100,p:p+(i===0&&j===1?0:drift*.9*Math.sin(t*.68+k*1.73))}));
+}
+function amoebaCoeffs(terms,x,theta){
+ let A=[0,0],B=[0,0],C=[0,0];
+ for(const m of terms){
+   const v=amoPolar(m.amp*Math.exp(m.i*x),m.p+m.i*theta);
+   if(m.j===2)A=amoAdd(A,v);else if(m.j===1)B=amoAdd(B,v);else C=amoAdd(C,v);
+ }
+ return {A,B,C};
+}
+function amoebaRoots({A,B,C}){
+ if(amoAbs(A)<1e-12){const root=amoDiv([-C[0],-C[1]],B);return root?[root]:[]}
+ const b2=amoMul(B,B),ac=amoMul(A,C),disc=[b2[0]-4*ac[0],b2[1]-4*ac[1]],sqrt=amoPolar(Math.sqrt(amoAbs(disc)),Math.atan2(disc[1],disc[0])*.5);
+ const q1=[-B[0]+sqrt[0],-B[1]+sqrt[1]],q2=[-B[0]-sqrt[0],-B[1]-sqrt[1]],q=amoAbs(q1)>=amoAbs(q2)?q1:q2;
+ // Larger numerator avoids catastrophic cancellation; Vieta supplies the
+ // other root. When both roots are zero they do not belong to (C*)^2.
+ const u=amoDiv(q,[2*A[0],2*A[1]]);if(!u||amoAbs(u)<1e-14)return [];
+ const v=amoDiv(C,amoMul(A,u));return v?[u,v]:[u];
+}
+function amoebaTropical(terms,R){
+ const out=[];
+ for(let i=0;i<terms.length;i++)for(let j=i+1;j<terms.length;j++){
+   const p=terms[i],q=terms[j],a=p.i-q.i,b=p.j-q.j,c=Math.log(p.amp/q.amp),len=Math.hypot(a,b);
+   if(len<1e-12)continue;
+   const x=-c*a/(len*len),y=-c*b/(len*len),dx=-b/len,dy=a/len;
+   let lo=-Infinity,hi=Infinity,ok=true;
+   // All inequalities have the form m*t+k >= 0 on the equality line.
+   const clip=(m,k)=>{if(Math.abs(m)<1e-12){if(k< -1e-9)ok=false;return}const v=-k/m;if(m>0)lo=Math.max(lo,v);else hi=Math.min(hi,v)};
+   clip(dx,x+R);clip(-dx,R-x);clip(dy,y+R);clip(-dy,R-y);
+   for(const v of terms){const aa=p.i-v.i,bb=p.j-v.j;clip(aa*dx+bb*dy,Math.log(p.amp/v.amp)+aa*x+bb*y)}
+   if(ok&&Number.isFinite(lo)&&Number.isFinite(hi)&&hi-lo>1e-8)out.push({a:[x+lo*dx,y+lo*dy],b:[x+hi*dx,y+hi*dy],p,q});
+ }
+ return out;
+}
+function amoebaGrid(N){
+ return {N,counts:new Float32Array(N*N),c:new Float32Array(N*N),v:new Float32Array(N*N)};
+}
+function amoebaSplat(grid,x,y,hue,periodic=false){
+ const N=grid.N;if(!periodic&&(x<0||x>1||y<0||y>1))return;
+ const px=x*N-.5,py=y*N-.5,ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,cc=Math.cos(hue*TAU),vv=Math.sin(hue*TAU);
+ for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+   let xx=ix+i,yy=iy+j;const weight=(i?fx:1-fx)*(j?fy:1-fy);
+   if(periodic){xx=(xx+N)%N;yy=(yy+N)%N}else if(xx<0||xx>=N||yy<0||yy>=N)continue;
+   const k=yy*N+xx;grid.counts[k]+=weight;grid.c[k]+=weight*cc;grid.v[k]+=weight*vv;
+ }
+}
+function amoebaData(config,t){
+ const tick=config.drift>0?Math.floor(t*3)/3:0,
+ key=['quadratic','bZero','bMinus','bPlus','cZero','cMinus','cPlus','cFarMinus','cFarPlus','phaseB','phaseC','range','samples','colorBy','drift'].map(k=>config[k]).join('/')+'/'+tick;
+ if(amoebaCache.has(key)){const d=amoebaCache.get(key);amoebaCache.delete(key);amoebaCache.set(key,d);return d}
+ const terms=amoebaTerms(config,tick),N=amoebaResolution,R=config.range,log=amoebaGrid(N),arg=amoebaGrid(N);
+ const nx=Math.round(148+config.samples*.7),nt=Math.round(72+config.samples*2.2);let count=0,inside=0;
+ for(let ix=0;ix<nx;ix++){
+   const x=-R+2*R*(ix+.5)/nx;
+   for(let j=0;j<nt;j++){
+     const theta=TAU*(j+.5+(ix%2)*.5)/nt,roots=amoebaRoots(amoebaCoeffs(terms,x,theta));
+     roots.forEach((root,k)=>{
+       const mag=amoAbs(root);if(mag<1e-14||!Number.isFinite(mag))return;
+       const y=Math.log(mag),phi=Math.atan2(root[1],root[0]);
+       let hue=config.colorBy===0?theta/TAU:config.colorBy===1?phi/TAU:config.colorBy===2?.1+k*.55:.5+x/(2*R);
+       count++;
+       if(Math.abs(y)<=R){amoebaSplat(log,(x+R)/(2*R),(R-y)/(2*R),hue);inside++}
+       // Coamoeba angles are toroidal: density wraps at the chart edges.
+       const au=((theta/TAU)%1+1)%1,av=((.5-phi/TAU)%1+1)%1;
+       amoebaSplat(arg,au,av,config.colorBy===3?clamp(.5+y/(2*R),0,1):hue,true);
+     });
+   }
+ }
+ const d={terms,R,log,arg,count,inside,trop:amoebaTropical(terms,R),images:new Map()};
+ amoebaCache.set(key,d);while(amoebaCache.size>4)amoebaCache.delete(amoebaCache.keys().next().value);return d;
+}
+function amoebaRaster(d,kind,config,t){
+ const orbit=Math.floor((t*config.orbit/100*.035%1+1)%1*24),key=[kind,config.palette,config.density,orbit].join('/');
+ if(d.images.has(key))return d.images.get(key);
+ const g=d[kind],N=g.N,c=document.createElement('canvas');c.width=N;c.height=N;const cx=c.getContext('2d');if(!cx)return null;
+ const img=cx.createImageData(N,N),cols=Array.from({length:96},(_,i)=>color(i/96+orbit/24).match(/\d+/g).map(Number));
+ const gain=(.35+config.density/100*2.5)*N*N/Math.max(1,kind==='log'?d.inside:d.count);
+ for(let k=0;k<g.counts.length;k++){
+   const n=g.counts[k];if(n<.00001)continue;
+   const hue=(Math.atan2(g.v[k],g.c[k])/TAU+1)%1,coh=clamp(Math.hypot(g.v[k],g.c[k])/n,0,1),rgb=cols[Math.min(95,Math.floor(hue*96))];
+   const intensity=1-Math.exp(-Math.sqrt(n*gain)*.74);
+   // Phase cancellation is represented by reduced saturation, not an
+   // imaginary phase of the polynomial at its own zeros.
+   for(let j=0;j<3;j++)img.data[k*4+j]=Math.round(mix(210,rgb[j],.52+.48*coh));
+   img.data[k*4+3]=Math.round(255*intensity);
+ }
+ cx.putImageData(img,0,0);d.images.set(key,c);while(d.images.size>5)d.images.delete(d.images.keys().next().value);return c;
+}
+function amoebae(t){
+ const d=amoebaData(s,t),R=d.R,mode=s.display,rad=scale*1.11,rot=s.yaw;
+ const map=(x,y)=>[centerX+x/R*rad,centerY-y/R*rad];
+ const pal=v=>color(v+t*s.orbit/100*.035);
+ const isArg=mode===3,isLoft=mode===4;
+ if(!isLoft){
+   ctx.save();ctx.translate(centerX,centerY);ctx.rotate(rot);ctx.translate(-centerX,-centerY);
+   ctx.beginPath();ctx.rect(centerX-rad,centerY-rad,2*rad,2*rad);ctx.clip();
+   if(mode!==2){
+     const bmp=amoebaRaster(d,isArg?'arg':'log',s,t);
+     if(bmp){ctx.globalAlpha=.40+.58*s.glow/100;ctx.imageSmoothingEnabled=true;ctx.drawImage(bmp,centerX-rad,centerY-rad,2*rad,2*rad);ctx.globalAlpha=1}
+   }
+   if(!isArg&&mode!==0&&s.skeleton>0){
+     for(const edge of d.trop){
+       const hue=(edge.p.i+edge.p.j+4)*.11;
+       path([map(...edge.a),map(...edge.b)],pal(hue),s.skeleton/100,mode===2?2.2:1.55);
+       for(const pt of [edge.a,edge.b])if(Math.abs(pt[0])<R-1e-5&&Math.abs(pt[1])<R-1e-5){const [x,y]=map(...pt);dot(x,y,2*dpr,pal(hue),s.skeleton/100*.9)}
+     }
+   }
+   // Actual zero traces at fixed arg(z) in the log chart. Size-order branch
+   // switching can be discontinuous, so never draw across a large jump.
+   if(!isArg&&mode!==2&&s.threads>0){
+     const n=s.threads,steps=120;
+     for(let j=0;j<n;j++){
+       const angle=j/n*TAU+t*.22,paths=[[],[]],last=[null,null];
+       const flush=k=>{if(paths[k].length>1)path(paths[k],pal(j/n+k*.25),.48,.86);paths[k]=[]};
+       for(let k=0;k<=steps;k++){
+         const x=-R+2*R*k/steps,roots=amoebaRoots(amoebaCoeffs(d.terms,x,angle));
+         for(let b=0;b<2;b++){
+           const val=roots[b],y=val?Math.log(amoAbs(val)):Infinity;
+           if(!Number.isFinite(y)||Math.abs(y)>R||last[b]!==null&&Math.abs(y-last[b])>R*.17){flush(b)}
+           if(Number.isFinite(y)&&Math.abs(y)<=R)paths[b].push(map(x,y));
+           last[b]=Number.isFinite(y)?y:null;
+         }
+       }
+       flush(0);flush(1);
+     }
+   }
+   if(s.guides>0){
+     const opacity=s.guides/100*.45;
+     const divisions=isArg?4:Math.max(2,Math.round(R));
+     for(let j=0;j<=divisions;j++){
+       const v=-R+2*R*j/divisions;
+       path([map(v,-R),map(v,R)],pal(.88),opacity*.4,.6);path([map(-R,v),map(R,v)],pal(.88),opacity*.4,.6);
+     }
+     path([map(-R,-R),map(R,-R),map(R,R),map(-R,R)],pal(.86),opacity,1,true);
+   }
+   ctx.restore();
+ }else{
+   // A phase-as-height art projection, not a faithful embedding of the
+   // complex surface. Each point still comes from a genuine zero.
+   const n=Math.max(12,s.threads*3),steps=100,depth=s.lift/100,ry=t*.12+.54,rx=.38;
+   for(let j=0;j<n;j++){
+     const theta=j/n*TAU+t*.15,lines=[[],[]],last=[null,null];
+     const flush=k=>{if(lines[k].length>1)path(lines[k],pal(j/n+k*.23),.65,.9);lines[k]=[]};
+     for(let i=0;i<=steps;i++){
+       const x=-R+2*R*i/steps,roots=amoebaRoots(amoebaCoeffs(d.terms,x,theta));
+       for(let k=0;k<2;k++){
+         const w=roots[k],y=w?Math.log(amoAbs(w)):Infinity;
+         if(!Number.isFinite(y)||Math.abs(y)>R||last[k]!==null&&Math.abs(y-last[k])>R*.17)flush(k);
+         if(Number.isFinite(y)&&Math.abs(y)<=R){const phi=Math.atan2(w[1],w[0]);lines[k].push(project([x/R*1.02,y/R*1.02,depth*Math.sin(phi+theta*.5)*.9],ry,rx))}
+         last[k]=Number.isFinite(y)?y:null;
+       }
+     }flush(0);flush(1);
+   }
+   if(s.skeleton>0)for(const edge of d.trop)path([project([edge.a[0]/R,edge.a[1]/R,0],ry,rx),project([edge.b[0]/R,edge.b[1]/R,0],ry,rx)],pal(.9),s.skeleton/100*.6,1.15);
+ }
+ return d.terms.length+' MONOMIALS · '+d.count.toLocaleString('en-US')+' ZERO SAMPLES · '+['LOG IMAGE','LOG + TROPICAL','TROPICAL','ARG IMAGE','PHASE LIFT'][mode];
+}
+
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura,amoeba:amoebae};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -1162,6 +1336,16 @@ $('figu-diagram').onclick=()=>{if(active.id!=='figu')return;Object.assign(s,{lay
 $('figu-bloom').onclick=()=>{if(active.id!=='figu')return;for(const p of active.params)s[p.name]=p.value;s.yaw=0;s.pitch=0;renderUI();invalidate();status('Spatial bloom · the modern spherical interpretation.')};
 function updateMensuraUI(){const is=active.id==='mensura';$('mensura-actions').style.display=is?'':'none';if(is)for(const [id,v] of [['mensura-overlay',0],['mensura-a',1],['mensura-b',2],['mensura-diff',3],['mensura-truth',4]])$(id).setAttribute('aria-pressed',String(s.display===v))}
 for(const [id,v] of [['mensura-overlay',0],['mensura-a',1],['mensura-b',2],['mensura-diff',3],['mensura-truth',4]])$(id).onclick=()=>{if(active.id!=='mensura')return;s.display=v;renderUI();invalidate()};
+const amoebaViews=[['amoeba-log',0],['amoeba-both',1],['amoeba-trop',2],['amoeba-arg',3],['amoeba-lift',4]];
+function updateAmoebaUI(){const is=active.id==='amoeba';$('amoeba-actions').style.display=is?'':'none';$('amoeba-seeds').style.display=is?'':'none';if(is)for(const [id,v] of amoebaViews)$(id).setAttribute('aria-pressed',String(s.display===v))}
+for(const [id,v] of amoebaViews)$(id).onclick=()=>{if(active.id!=='amoeba')return;s.display=v;renderUI();invalidate()};
+const amoebaForms={
+ 'amoeba-cathedral':{quadratic:100,bZero:195,bMinus:150,bPlus:130,cZero:160,cMinus:30,cPlus:40,cFarMinus:26,cFarPlus:27,phaseB:36,phaseC:113},
+ 'amoeba-lattice':{quadratic:100,bZero:190,bMinus:130,bPlus:100,cZero:90,cMinus:175,cPlus:125,cFarMinus:8,cFarPlus:7,phaseB:87,phaseC:250},
+ 'amoeba-vesica':{quadratic:100,bZero:290,bMinus:50,bPlus:50,cZero:260,cMinus:60,cPlus:60,cFarMinus:8,cFarPlus:8,phaseB:36,phaseC:113},
+ 'amoeba-line':{quadratic:0,bZero:100,bMinus:0,bPlus:0,cZero:100,cMinus:0,cPlus:100,cFarMinus:0,cFarPlus:0,phaseB:0,phaseC:0}
+};
+for(const [id,form] of Object.entries(amoebaForms))$(id).onclick=()=>{if(active.id!=='amoeba')return;Object.assign(s,form);renderUI();invalidate();status('Polynomial coefficients replaced; appearance and view preserved.')};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -1178,5 +1362,6 @@ canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();
+
 
 
