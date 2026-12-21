@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: thirteen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: fourteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -74,7 +74,12 @@ const modes=[
   history:'In his late work On the Summit of Contemplation, Cusa uses possibility or power itself as a name for the divine. Every particular capacity presupposes possibility itself. Our parameter atlas is a modern artistic analogue of this distinction.',
   art:'Every glyph belongs to the same mathematical family. The two latent coordinates control continuous geometric coefficients, not an AI model. Each small shape is one sampled possibility. Drag across the atlas to choose an exact coordinate, then crystallize that form or show its surrounding neighborhood as luminous echoes.',
   icon:'<path d="M5 5H35V35H5ZM15 5V35M25 5V35M5 15H35M5 25H35"/><circle cx="25" cy="15" r="8"/>',
-  params:[param('family','Generator family',0,2,1,0,v=>['Harmonic interference','Radial rosettes','Toroidal orbits'][v]),param('latentU','Latent U',0,100,1,54,v=>v+'%'),param('latentV','Latent V',0,100,1,66,v=>v+'%'),param('grid','Atlas resolution',3,11,1,7,v=>v+' × '+v),param('order','First harmonic',2,12,1,4),param('counter','Second harmonic',2,13,1,7),param('display','View',0,2,1,0,v=>['Atlas','Crystal','Overlay'][v]),param('shells','Neighboring possibilities',1,16,1,9),param('spread','Latent neighborhood radius',0,100,1,38),param('motion','Generator evolution',0,100,1,32)]}
+  params:[param('family','Generator family',0,2,1,0,v=>['Harmonic interference','Radial rosettes','Toroidal orbits'][v]),param('latentU','Latent U',0,100,1,54,v=>v+'%'),param('latentV','Latent V',0,100,1,66,v=>v+'%'),param('grid','Atlas resolution',3,11,1,7,v=>v+' × '+v),param('order','First harmonic',2,12,1,4),param('counter','Second harmonic',2,13,1,7),param('display','View',0,2,1,0,v=>['Atlas','Crystal','Overlay'][v]),param('shells','Neighboring possibilities',1,16,1,9),param('spread','Latent neighborhood radius',0,100,1,38),param('motion','Generator evolution',0,100,1,32)]},
+ {id:'possest',name:'Possest',short:'Motion as rest',ref:'Trialogus de possest · 1460, §18–19',title:'The Stillness of Motion',subtitle:'A rotating form can appear motionless without stopping.',
+  history:'Cusa uses the example of a rapidly spinning top to contemplate how maximal motion and rest might coincide. Infinite speed is a metaphysical analogy; the finite optical mechanisms in this instrument are a modern interpretation.',
+  art:'A rotationally symmetric three-dimensional rotor is drawn at its true phase, averaged over an exposure interval, or reconstructed at the apparent speed of a sampled observation. At an alias resonance, the sampled orientation is identical at every sample even though the rotor rotates. No flashing light or physical strobe is used.',
+  icon:'<ellipse cx="20" cy="18" rx="16" ry="7"/><path d="M4 18 20 36 36 18M20 2V36M8 9Q20 2 32 9M11 26H29"/>',
+  params:[param('rpm','True rotation speed',0,1200,1,120,v=>v+' rpm'),param('sampleRate','Observation samples / sec',1,30,1,12,v=>v+' Hz'),param('symmetry','Rotational symmetry',2,12,1,6,v=>v+'-fold'),param('lock','Resonance lock',0,1,1,0,v=>v?'Locked to rest':'Free rotation'),param('display','Observation',0,3,1,3,v=>['True motion','Exposure','Apparent motion','Compare'][v]),param('exposure','Exposure interval',0,500,5,250,v=>v+' ms'),param('samples','Exposure samples',4,28,1,16),param('rings','Rotor cross-sections',4,18,1,10),param('fluting','Contour fluting',0,100,1,72),param('twist','Height-dependent twist',0,100,1,48),param('tilt','Axial viewing angle',0,90,1,44,v=>v+'°'),param('guide','Stationary reference',0,100,1,36)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -574,7 +579,89 @@ function posse(t){
  }
  return 'U '+s.latentU+'% · V '+s.latentV+'% · '+(s.display===1?'CRYSTALLIZED FORM':grid*grid+' SAMPLED POSSIBILITIES');
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse};
+
+// Angular observations of an m-fold symmetric rotor repeat every 1/m turn.
+// A continuously drawn alias reconstructs the discrete samples without a flashing strobe.
+function possestAlias(rpm,rate,m,lock=false){
+ let trueHz=rpm/60;
+ if(lock){const spacing=rate/m,k=clamp(Math.round(trueHz/spacing),1,Math.max(1,Math.floor(20/spacing)));trueHz=k*spacing}
+ const alias=trueHz-Math.round(trueHz*m/rate)*rate/m;
+ return {trueHz,alias:Math.abs(alias)<1e-10?0:alias};
+}
+function possestPoint(u,theta,phase,m,fluting,twist){
+ const z=(u-.5)*1.65,envelope=.09+.91*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.72);
+ const harmonic=m*theta+twist*(u-.5),r=envelope*(1-fluting*.19+fluting*(.15*Math.cos(harmonic)+.04*Math.cos(2*harmonic)));
+ const a=theta+phase;return [r*Math.cos(a),r*Math.sin(a),z];
+}
+function possest(t){
+ const speed=possestAlias(s.rpm,s.sampleRate,s.symmetry,!!s.lock),theta=TAU*speed.trueHz*t,aliasTheta=TAU*speed.alias*t;
+ const m=s.symmetry,N=s.rings,fl=s.fluting/100,tw=s.twist/100*TAU,tilt=s.tilt*Math.PI/180+s.pitch,ca=Math.cos(tilt),sa=Math.sin(tilt),yaw=s.yaw;
+ const cyf=Math.cos(yaw),syf=Math.sin(yaw),glow=.35+s.glow*.65/100;
+ function rotor(x,y,r,angle,weight=1){
+   const proj=([px,py,pz])=>{let X=px*cyf-py*syf,Y=px*syf+py*cyf;return [x+r*X,y-r*(Y*ca-pz*sa)]};
+   const seg=m*Math.max(8,Math.ceil(96/m));
+   for(let j=0;j<N;j++){
+     const u=j/(N-1),points=[];
+     for(let i=0;i<=seg;i++)points.push(proj(possestPoint(u,i/seg*TAU,angle,m,fl,tw)));
+     path(points,color(.04+u*.85),weight*(.55+.19*Math.sin(u*Math.PI)),.95,true);
+   }
+   // Meridians follow the same m-fold symmetry as the ring surfaces.
+   for(let k=0;k<m;k++){
+     const p=[],a=k/m*TAU;for(let j=0;j<=38;j++)p.push(proj(possestPoint(j/38,a,angle,m,fl,tw)));
+     path(p,color(.84),weight*.67,.9);
+   }
+ }
+ function guides(x,y,r){
+   if(s.guide<=0)return;
+   for(const rr of [.52,1,1.14]){
+     const p=[];for(let i=0;i<=100;i++){const a=i/100*TAU;p.push([x+r*rr*Math.cos(a),y-r*rr*Math.sin(a)*ca])}
+     path(p,'#d6cbaa',s.guide/100*.42,.64,true);
+   }
+   path([[x,y-r*.98*sa],[x,y+r*.98*sa]],'#d6cbaa',s.guide/100*.34,.7);
+ }
+ function exposure(x,y,r){
+   const seconds=s.exposure/1000,span=TAU*speed.trueHz*seconds;
+   if(span<1e-8){rotor(x,y,r,theta);return}
+   // Reduce repeated symmetric turns to one representative period for a stable finite quadrature.
+   // Whole-period contribution and the residual interval have separate weights.
+   const period=TAU/m,cycles=Math.floor(span/period),rem=span-cycles*period;
+   const wholeWeight=cycles*period/span,remWeight=rem/span;
+   const groups=[];
+   if(cycles>0)groups.push([period,wholeWeight,true]);
+   if(rem>1e-9)groups.push([rem,remWeight,false]);
+   for(const [width,weight,whole] of groups){
+     const n=Math.max(3,Math.round(s.samples*weight));
+     // Consecutive full periods are equivalent by symmetry. The phase of the remainder
+     // is anchored to the actual trailing shutter interval ending at theta.
+     for(let i=0;i<n;i++){const angle=theta-width*(i+.5)/n;rotor(x,y,r,angle,weight/n*2.45)}
+   }
+ }
+ function label(x,y,main,detail){
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.9;
+   ctx.textAlign='center';ctx.font=Math.round(10*dpr)+'px monospace';ctx.fillStyle='#e5d8c0';ctx.fillText(main,x,y);
+   ctx.globalAlpha=.7;ctx.font=Math.round(9*dpr)+'px monospace';ctx.fillText(detail,x,y+13*dpr);
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
+ }
+ if(s.display===3){
+   const vertical=h>w,r=Math.min(w,h)*.215*s.zoom/100;
+   const panes=vertical?[[centerX,h*.27],[centerX,h*.71]]:[[w*.26,centerY],[w*.74,centerY]];
+   for(let i=0;i<2;i++){
+     const [x,y]=panes[i];ctx.save();
+     ctx.beginPath();if(vertical)ctx.rect(0,i*h/2,w,h/2);else ctx.rect(i*w/2,0,w/2,h);ctx.clip();
+     guides(x,y,r);rotor(x,y,r,i?aliasTheta:theta);
+     const labelY=vertical?((i+1)*h/2-26*dpr):Math.min(h-30*dpr,centerY+r*1.24+8*dpr);
+     label(x,labelY,i?'APPARENT MOTION':'TRUE ROTATION',i?(speed.alias===0?'AT REST':(speed.alias*60).toFixed(1)+' rpm'):(speed.trueHz*60).toFixed(1)+' rpm');
+     ctx.restore();
+   }
+ }else{
+   const r=scale*.94;guides(centerX,centerY,r);
+   if(s.display===1)exposure(centerX,centerY,r);
+   else rotor(centerX,centerY,r,s.display===2?aliasTheta:theta);
+ }
+ const signed=(speed.alias>0?'+':'')+(speed.alias*60).toFixed(1);
+ return 'TRUE '+(speed.trueHz*60).toFixed(1)+' RPM · APPARENT '+signed+' RPM'+(speed.alias===0?' · RESONANCE':'');
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
