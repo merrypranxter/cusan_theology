@@ -6,6 +6,8 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
+For future experiments, see the [experimental roadmap](ROADMAP.md).
+
 ## Seventeen instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
