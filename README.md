@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Sixteen instruments
+## Seventeen instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -26,6 +26,10 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Possest — The Stillness of Motion** | The spinning-top analogy in *Trialogus de possest* (1460), §18–19. | A symmetric rotor comparing true angular motion, exposure averaging, and sampling aliasing. |
 | **Ludus Globi — The Curving Path to the Center** | Cusa's game of a concave, imperfect sphere rolling toward ten concentric circles (*De ludo globi*, 1463). | A deterministic, decelerating, curving two-dimensional roll model with manual throws and an automatic trajectory atlas. |
 | **Figura U — The Choirs Within the Worlds** | The nested tripartite worlds of Diagram U (*On Conjectures*, I.12–13). | A triadic packing of spheres, with aligned and spatial configurations and matching addresses across worlds. |
+| **Mensura — The Unknowable Shape** | Finite experimental judgment in *Idiota de staticis experimentis* (1450). | Two finite-angle tomographic observations of a common density field, with filtered backprojections and signed disagreement. |
+
+**Mensura:** a synthetic sum of elliptic Gaussian densities is measured analytically along parallel lines. A Gaussian with covariance Σ projects along normal n to a one-dimensional Gaussian of variance nᵀΣn (with amplitude scaled to conserve its integral). A discrete ramp filter, optional smoothing and normalized angular backprojection reconstruct each observer's image independently. Observer B scans a perpendicular angular sector; both sectors use the same number of measurements. The metric is RMS(A−B)/RMS(reference) over the reconstruction grid, not a percentage of truth or a probability. The superposition colors the two estimates separately; disagreement colors which estimate is larger, and Reference exposes the actual synthetic field. The circular edge fade, contours and rotating detector plots are artistic display choices and do not enter reconstruction. At 180° with enough measurements and detectors and low noise, both observations approach the same density; finite resolution and angular quadrature still limit precision. Six recent configurations are cached; the animation scans precomputed projections rather than reconstructing every frame. This is modern computational tomography inspired by Cusa’s [argument for experimental comparison](https://pmc.ncbi.nlm.nih.gov/articles/PMC7034572/), not a historical device.
+
 
 **Figura U:** Diagram U uses one encompassing circle with three worlds, nine intermediate circles and twenty-seven smallest circles; see the [notes to De coniecturis](https://cusanus-portal.de/pdf/englisch/coni/coni_282.pdf). Use Diagram U to return to the aligned three-level illustration, or Spatial bloom for the animated interpretation. A parent has three normalized center positions; let A be their maximum norm and D their minimum pairwise distance. Scaling the centers by (1-r)/A, where r = D/(2A+D), produces contained, non-overlapping spheres. Decreasing child radii opens gaps, and rigid rotation preserves containment. Orthographic projection can make the spheres appear to overlap even when they do not in space. The highlighted choir identifies the same two-digit ternary suffix across the three major worlds (at two levels, only the first suffix digit is available). At five subdivisions the finite budget is 364 spheres; tiny contours and meridians are omitted at screen resolution. The spherical construction, animation, and extra levels are contemporary interpretations, not Cusa's historical cosmology.
 
@@ -49,7 +53,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the sixteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the seventeen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 
@@ -87,4 +91,5 @@ Fork it. Break it. Make things Cusa couldn't have imagined. Contributions and re
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright 2026 Astral Trash (Merry).
+
 
