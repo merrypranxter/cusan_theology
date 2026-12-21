@@ -6,7 +6,7 @@ An open generative art studio by **Astral Trash (Merry)**, inspired by the mathe
 
 This is an artistic interpretation of Cusa, not an attempt to prove theological propositions with mathematics. The historical analogies and our contemporary extensions are deliberately distinguished.
 
-## Twelve instruments
+## Thirteen instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -22,6 +22,9 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 | **Quodlibet in Quolibet — The Universe Inside the Universe** | Cusa’s account of each thing containing the universe in its own contracted way (*On Learned Ignorance*, II.5). | A recursively replicated cell family and continuous zoom around the fixed point of a selected similarity transformation. |
 | **Catena Hopfiana — The Chain of Every Everywhere** | Modern topology in dialogue with each-in-each, not a historical Cusan diagram. | Actual Hopf fibers on S³, 4D rotations, stereographically projected circles and the pole's straight line. |
 | **Non Aliud — The Same Thing Beneath Difference** | Identity and differentiation in Cusa’s *On the Not-Other* (1462). | A graph of local phase exchanges with a conserved sum of unwrapped offsets. |
+| **Posse Ipsum — The Atlas of What Could Be** | Possibility or power itself in *On the Summit of Contemplation* (1464). | A continuous two-coordinate parameter atlas of closed parametric curves, with a selected form and its neighboring possibilities. |
+
+**Posse Ipsum:** each sampled glyph is generated from common harmonic interference, radial rosette or toroidal-orbit equations. Drag across the atlas to select continuous coefficients U and V, or use the sliders. Crystallize magnifies the exact selected coordinate; its ghost contours sample neighboring coordinates. Overlay shows both the field and the crystal. No AI model or hidden asset is used. [On the Summit of Contemplation](https://faculty.umb.edu/gary_zabel/Courses/Spinoza/Texts/DeApice12-2000.pdf) is the philosophical inspiration, not a mathematical claim about possibility.
 
 **Non Aliud:** neighboring cells carry distinct oscillatory phases. Every edge contributes a signed amount to one endpoint and its negative to the other, so `sum_i(delta_i)=0` (up to floating-point rounding). Individual displayed phases are `Φ(t)+delta_i`; their unwrapped mean is the common reference `Φ(t)`. The graph may be arranged as phyllotaxis, twin spirals or a hexagonal field. Color encodes relative phase and local exchanges; nested cellular contours can be increased from one to five shells. Reveal the shared phase as a common needle or use the reconciliation envelope to align all phase needles periodically while the cells retain independent forms. This is a deliberately constructed mathematical analogue, not a claim that ordinary coupled oscillators necessarily synchronize or that Cusa described such a graph. See [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/cusanus/).
 
@@ -36,7 +39,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the twelve instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the thirteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 

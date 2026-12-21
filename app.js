@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: twelve geometrical meditations, not interchangeable effects.
+/* Cusan Theology: thirteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -69,7 +69,12 @@ const modes=[
   history:'Cusa uses the Not-Other as a name for the divine, exploring identity and the way finite things are distinguished. This network is a modern analogue of an invariant underlying differentiation, not a numerical definition of God.',
   art:'Each edge exchanges a signed phase contribution between its two neighboring cells. One receives exactly what the other loses, so the sum of their phase offsets stays zero. Although individual forms, colors and motion differ, their unwrapped mean phase follows one common reference. The reconciliation pulse reveals shared alignment without making the cells identical.',
   icon:'<circle cx="20" cy="20" r="3"/><circle cx="8" cy="8" r="4"/><circle cx="32" cy="8" r="4"/><circle cx="8" cy="32" r="4"/><circle cx="32" cy="32" r="4"/><path d="M11 11 17 17M29 11 23 17M11 29 17 23M29 29 23 23M8 8H32M8 32H32M8 8V32M32 8V32"/>',
-  params:[param('cells','Distinct cells',18,220,1,105),param('layout','Field arrangement',0,2,1,0,v=>['Phyllotaxis','Twin spirals','Hexagonal field'][v]),param('neighbors','Neighbor relations',2,6,1,4),param('discord','Phase difference',0,100,1,82),param('pulse','Reconciliation pulse',0,100,1,100),param('size','Cell scale',25,100,1,88),param('shells','Nested cell shells',1,5,1,3),param('web','Visible exchanges',0,100,1,85),param('reference','Reveal shared phase',0,100,1,22)]}
+  params:[param('cells','Distinct cells',18,220,1,105),param('layout','Field arrangement',0,2,1,0,v=>['Phyllotaxis','Twin spirals','Hexagonal field'][v]),param('neighbors','Neighbor relations',2,6,1,4),param('discord','Phase difference',0,100,1,82),param('pulse','Reconciliation pulse',0,100,1,100),param('size','Cell scale',25,100,1,88),param('shells','Nested cell shells',1,5,1,3),param('web','Visible exchanges',0,100,1,85),param('reference','Reveal shared phase',0,100,1,22)]},
+ {id:'posse',name:'Posse Ipsum',short:'Possibility itself',ref:'De apice theoriae · 1464',title:'The Atlas of What Could Be',subtitle:'One generator. A continuous space of possible forms.',
+  history:'In his late work On the Summit of Contemplation, Cusa uses possibility or power itself as a name for the divine. Every particular capacity presupposes possibility itself. Our parameter atlas is a modern artistic analogue of this distinction.',
+  art:'Every glyph belongs to the same mathematical family. The two latent coordinates control continuous geometric coefficients, not an AI model. Each small shape is one sampled possibility. Drag across the atlas to choose an exact coordinate, then crystallize that form or show its surrounding neighborhood as luminous echoes.',
+  icon:'<path d="M5 5H35V35H5ZM15 5V35M25 5V35M5 15H35M5 25H35"/><circle cx="25" cy="15" r="8"/>',
+  params:[param('family','Generator family',0,2,1,0,v=>['Harmonic interference','Radial rosettes','Toroidal orbits'][v]),param('latentU','Latent U',0,100,1,54,v=>v+'%'),param('latentV','Latent V',0,100,1,66,v=>v+'%'),param('grid','Atlas resolution',3,11,1,7,v=>v+' × '+v),param('order','First harmonic',2,12,1,4),param('counter','Second harmonic',2,13,1,7),param('display','View',0,2,1,0,v=>['Atlas','Crystal','Overlay'][v]),param('shells','Neighboring possibilities',1,16,1,9),param('spread','Latent neighborhood radius',0,100,1,38),param('motion','Generator evolution',0,100,1,32)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -103,10 +108,10 @@ function renderUI(){
  $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
  $('modes').scrollLeft=modeScroll;
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
- const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];invalidate()};wrap.append(label,input);return wrap}))};
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();
+ updateBerylUI();updatePosseUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -496,7 +501,80 @@ function nonaliud(t){
  ctx.globalAlpha=1;const degrees=((field.global*180/Math.PI)%360+360)%360;
  return N+' CELLS · MEAN '+degrees.toFixed(1)+'° · Σ OFFSETS '+(Math.abs(field.residual)<1e-8?'0':field.residual.toExponential(1));
 }
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud};
+
+// Posse Ipsum: a genuine two-coordinate parameter domain of continuous closed curves.
+function posseCurve(u,v,m,n,family,theta,phase){
+ if(family===2){
+   const R=.61+.20*u,r=.10+.29*v,p=n*theta+phase,q=m*theta;
+   const norm=R+r;return [(R+r*Math.cos(p))*Math.cos(q)/norm,(R+r*Math.cos(p))*Math.sin(q)/norm,r*Math.sin(p)/norm];
+ }
+ if(family===1){
+   const r=.52+(.03+.25*u)*Math.cos(m*theta+phase)+(.03+.17*v)*Math.sin(n*theta-phase);
+   return [(r*Math.cos(theta)+.09*Math.cos((m+n)*theta+phase))/.91,(r*Math.sin(theta)+.09*Math.sin((m+n)*theta+phase))/.91,0];
+ }
+ const A=.05+1.25*u,B=.04+1.05*v,norm=1+A+B;
+ return [(Math.cos(theta)+A*Math.cos(-m*theta+phase)+B*Math.cos(n*theta-phase*.7))/norm,(Math.sin(theta)+A*Math.sin(-m*theta+phase)+B*Math.sin(n*theta-phase*.7))/norm,0];
+}
+function posseAtlasBounds(grid){
+ const side=Math.min(w,h)*.91,spacing=side/grid,span=side-spacing;
+ return {left:centerX-span/2,top:centerY-span/2,span,spacing};
+}
+function updatePosseUI(){
+ const selected=active.id==='posse';$('posse-actions').style.display=selected?'':'none';
+ if(selected)for(const [id,i] of [['posse-atlas',0],['posse-crystal',1],['posse-overlay',2]])$(id).setAttribute('aria-pressed',String(s.display===i));
+}
+function possePointer(e){
+ if(active.id!=='posse')return;const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const box=posseAtlasBounds(s.grid),px=(e.clientX-rect.left)/rect.width*w,py=(e.clientY-rect.top)/rect.height*h;
+ s.latentU=clamp(Math.round((px-box.left)/box.span*100),0,100);
+ s.latentV=clamp(Math.round((1-(py-box.top)/box.span)*100),0,100);
+ for(const key of ['latentU','latentV']){const input=$('control-'+key),label=$('value-'+key);if(input)input.value=s[key];if(label)label.textContent=s[key]+'%'}
+ invalidate();
+}
+function posse(t){
+ const u=s.latentU/100,v=s.latentV/100,grid=s.grid,bounds=posseAtlasBounds(grid),phase=t*s.motion/100*.72;
+ const ry=s.yaw+(s.family===2?phase*.18:0),rx=s.pitch+(s.family===2?.48:0),cy=Math.cos(ry),sy=Math.sin(ry),cp=Math.cos(rx),sp=Math.sin(rx);
+ function contour(x,y,r,U,V,ph,segments){
+   const points=[];
+   for(let i=0;i<=segments;i++){
+     const p=posseCurve(U,V,s.order,s.counter,s.family,i/segments*TAU,ph);
+     let X,Y;
+     if(s.family===2){const xx=p[0]*cy+p[2]*sy,zz=-p[0]*sy+p[2]*cy;X=xx;Y=p[1]*cp-zz*sp}
+     else{X=p[0]*cy-p[1]*sy;Y=(p[0]*sy+p[1]*cy)*(.82+.18*cp)}
+     points.push([x+r*X,y-r*Y]);
+   }
+   return points;
+ }
+ const glow=.35+s.glow*.65/100;
+ if(s.display!==1){
+   const dim=s.display===2?.27:1,r=bounds.spacing*.46*s.zoom/100;
+   for(let j=0;j<grid;j++)for(let i=0;i<grid;i++){
+     const a=i/(grid-1),b=1-j/(grid-1),x=bounds.left+a*bounds.span,y=bounds.top+j/(grid-1)*bounds.span;
+     const points=contour(x,y,r,a,b,phase,96);
+     path(points,color(.06+a*.50+b*.37),dim*.84,.82,true);
+   }
+   // Exact continuous selection marker, not merely the nearest sampled cell.
+   const x=bounds.left+u*bounds.span,y=bounds.top+(1-v)*bounds.span;
+   ctx.beginPath();ctx.arc(x,y,bounds.spacing*.49,0,TAU);ctx.strokeStyle='#f5d899';ctx.globalAlpha=.68*glow*dim;
+   ctx.lineWidth=Math.max(.75,dpr*1.15);ctx.stroke();ctx.globalAlpha=1;
+   if(s.display===0)path(contour(x,y,r,u,v,phase,160),'#fff5d0',.96,1.50,true);
+ }
+ if(s.display!==0){
+   // Draw neighboring coordinates from the very same generator; the central crystal is exact.
+   const count=s.shells,dist=s.spread/100*.34,r=scale*1.08;
+   for(let j=count-1;j>=1;j--){
+     const f=j/Math.max(1,count-1),angle=j*goldenAngle+phase*.15;
+     const a=clamp(u+dist*f*Math.cos(angle),0,1),b=clamp(v+dist*f*Math.sin(angle),0,1);
+     const points=contour(centerX,centerY,r*(.82+.18*f),a,b,phase,192);
+     path(points,color(.05+a*.5+b*.36),.19+.37*(1-f),.78,true);
+   }
+   const selected=contour(centerX,centerY,r,u,v,phase,256);
+   path(selected,color(.05+u*.5+v*.36),.11,4.8,true);
+   path(selected,color(.05+u*.5+v*.36),.96,1.6,true);
+ }
+ return 'U '+s.latentU+'% · V '+s.latentV+'% · '+(s.display===1?'CRYSTALLIZED FORM':grid*grid+' SAMPLED POSSIBILITIES');
+}
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -513,8 +591,8 @@ function updateBerylUI(){
  const L=berylByMode[active.id],visible=L.enabled;
  $('beryl-toggle').setAttribute('aria-pressed',String(visible));$('beryl-toggle').textContent=visible?'◉ Beryllus on':'◉ Beryllus';
  $('beryl-controls').hidden=!visible;
- canvas.style.cursor=visible&&L.move?'crosshair':'';
- canvas.setAttribute('aria-label',visible&&L.move?'Animated geometric artwork. Drag to move the Beryllus lens.':'Animated geometric artwork. Drag to change viewpoint.');
+ canvas.style.cursor=visible&&L.move||active.id==='posse'?'crosshair':'';
+ canvas.setAttribute('aria-label',visible&&L.move?'Animated geometric artwork. Drag to move the Beryllus lens.':active.id==='posse'?'Possibility atlas. Drag to select latent coordinates.':'Animated geometric artwork. Drag to change viewpoint.');
  if(!visible){releaseBeryl();return}
  $('beryl-param').replaceChildren(...active.params.map(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.label;return o}));
  $('beryl-param').value=L.param;$('beryl-layers').value=L.layers;$('beryl-move').checked=L.move;
@@ -584,9 +662,10 @@ $('witness-a').onclick=()=>setWitness(0);$('witness-b').onclick=()=>setWitness(9
 $('beryl-toggle').onclick=()=>{const L=berylByMode[active.id];L.enabled=!L.enabled;updateBerylUI();invalidate();status(L.enabled?'Beryllus on · drag to move the lens.':'Beryllus off.')};
 $('beryl-param').onchange=e=>{const L=berylByMode[active.id];if(active.params.some(p=>p.name===e.target.value))L.param=e.target.value;berylRangeText();invalidate()};
 $('beryl-layers').onchange=e=>{berylByMode[active.id].layers=Number(e.target.value)===3?3:2;invalidate()};
-$('beryl-move').onchange=e=>{berylByMode[active.id].move=e.target.checked;canvas.style.cursor=e.target.checked?'crosshair':'';canvas.setAttribute('aria-label',e.target.checked?'Animated geometric artwork. Drag to move the Beryllus lens.':'Animated geometric artwork. Drag to change viewpoint.');};
+$('beryl-move').onchange=e=>{berylByMode[active.id].move=e.target.checked;canvas.style.cursor=e.target.checked||active.id==='posse'?'crosshair':'';canvas.setAttribute('aria-label',e.target.checked?'Animated geometric artwork. Drag to move the Beryllus lens.':'Animated geometric artwork. Drag to change viewpoint.');};
 for(const key of ['radius','x','y','bias'])$('beryl-'+key).oninput=e=>{const L=berylByMode[active.id];L[key]=Number(e.target.value);berylPositionUI();invalidate()};
 $('beryl-center').onclick=()=>{const L=berylByMode[active.id];L.x=L.y=50;berylPositionUI();invalidate()};
+for(const [id,display] of [['posse-atlas',0],['posse-crystal',1],['posse-overlay',2]])$(id).onclick=()=>{if(active.id!=='posse')return;s.display=display;renderUI();invalidate();};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -598,8 +677,8 @@ $('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.sto
  if(!canvas.captureStream||!window.MediaRecorder)return status('Recording is not supported in this browser; PNG still works.');
  const candidates=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x));
  let stream;const recordedMode=active.id;try{stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:7000000}:{videoBitsPerSecond:7000000});recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';if(recordChunks.length)download(new Blob(recordChunks,{type}),'cusan-'+recordedMode+'-'+stamp()+'.'+(type.includes('mp4')?'mp4':'webm'));stream.getTracks().forEach(t=>t.stop());$('record').textContent='● Record';$('record').classList.remove('recording');status('Recording finished.');recorder=null};recorder.onerror=()=>{status('Recording error.');if(recorder&&recorder.state==='recording')recorder.stop()};recorder.start(500);if(!playing){playing=true;updatePlay();invalidate()}$('record').textContent='■ Stop';$('record').classList.add('recording');status('Recording canvas — press Stop to save.')}catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;status('Could not start the recording.')}};
-let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e)});
-canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
+let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};pointer.possibility=active.id==='posse'&&!pointer.lens;canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e);else if(pointer.possibility)possePointer(e)});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}if(pointer.possibility){possePointer(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();
