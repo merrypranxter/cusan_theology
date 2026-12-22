@@ -8,7 +8,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 For future experiments, see the [experimental roadmap](ROADMAP.md).
 
-## Eighteen instruments
+## Nineteen instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -30,6 +30,10 @@ For future experiments, see the [experimental roadmap](ROADMAP.md).
 | **Figura U — The Choirs Within the Worlds** | The nested tripartite worlds of Diagram U (*On Conjectures*, I.12–13). | A triadic packing of spheres, with aligned and spatial configurations and matching addresses across worlds. |
 | **Mensura — The Unknowable Shape** | Finite experimental judgment in *Idiota de staticis experimentis* (1450). | Two finite-angle tomographic observations of a common density field, with filtered backprojections and signed disagreement. |
 | **Amoebae — The Amoebae of All in All** | Cusa’s each-in-each read through modern mathematical representation, not a historical construction. | Actual sampled complex zeros of a Laurent polynomial, Log/Arg images, its Archimedean tropical curve, and a spatial phase lift. |
+| **Maxima / Minima — The Landscape of Coinciding Extremes** | The coincidence of absolute maximum and minimum (*On Learned Ignorance*, I.4), as a modern creative analogue. | Finite Fourier eigenmodes on a flat torus, analytic Hessians, approximate critical-point location, field inversion and higher-mode injection. |
+
+**Maxima / Minima:** a real periodic field is a finite sum of aₖ cos(kₓx + kᵧy + φₖ), with nonzero integer wavevectors. Each mode has Laplacian eigenvalue −(kₓ²+kᵧ²); gradients and Hessians are computed analytically. The Hessian display colors positive definite, negative definite, and indefinite curvature (these are not necessarily critical points). Candidate gradient zeros are refined by Newton iteration and classified by Hessian determinant and trace; counts are finite sampled estimates and omit degenerate points. Multiplying the entire field by −1 reverses gradients and Hessians and exchanges nondegenerate maxima and minima while leaving saddles. The base polarity can oscillate through zero. A separate Gaussian envelope increases higher-frequency injection near zero base polarity; disabling injection permits exact flattening. Invert field reverses ALL terms, including injected ones, whereas base polarity adjusts only the original modes. Inject modes adds up to fourteen higher modes and then changes their seed; Base modes only disables injection. The terrain is a height-compressed visualization of a cut of the periodic square, not an embedding of the torus. Contours approximate level crossings; the palette and lighting are an artistic mapping. The PDE and deformable metric proposals remain future research. No external dependencies.
+
 
 **Amoebae:** the equation is A w² + B(z)w + C(z)=0, where B includes a positive adjustable constant coefficient and optional z⁻¹ and z terms and C includes a nonzero constant plus optional z⁻², z⁻¹, z and z² terms. Each amplitude and the two phase controls change the actual polynomial. Cathedral, Lattice, Vesica and Planar line change only the polynomial coefficients, not the display or palette. Setting the quadratic amplitude to zero switches to a linear-in-w solve. The stable quadratic formula selects the larger numerator and obtains the other root by Vieta. Only finite, nonzero roots in (C*)² are sampled. The amoeba is the image (log|z|, log|w|); the coamoeba is sampled as the angular image (arg z, arg w) on a periodic 2-torus chart, using the same bounded log-radius window. Density means parameter-sample accumulation, not intrinsic area measure; finite sampling may miss isolated vertical components for degenerate factorizations. Colors use actual root arguments, magnitude-ranked root or log radius. The tropical curve is the clipped locus where at least two terms of max(log|aᵢⱼ| + i x + j y) attain the maximum. It is an Archimedean tropical reference, not necessarily the exact amoeba spine. Spatial lift uses the log coordinates and a sinusoidal phase height for an artistic projection. The root sample cache is limited to four configurations; coefficient motion updates at three samples per second independently of the animated traces. No external assets or build dependencies. See [On Basic Concepts of Tropical Geometry](https://www.math.stonybrook.edu/~oleg/math/papers/2011-OnBasicConcAngl.pdf).
 
@@ -59,7 +63,7 @@ For future experiments, see the [experimental roadmap](ROADMAP.md).
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the eighteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the nineteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 
@@ -97,6 +101,7 @@ Fork it. Break it. Make things Cusa couldn't have imagined. Contributions and re
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright 2026 Astral Trash (Merry).
+
 
 
 

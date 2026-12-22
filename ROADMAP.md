@@ -68,6 +68,8 @@ The order below records the brainstorming directions, not the build order.
 
 ### 7. Maxima / Minima — spectral landscapes
 
+**Status:** first prototype shipped as instrument XIX, including Fourier fields, derivatives, critical-point estimation, sign inversion and near-zero harmonic injection.
+
 **Theme:** coincidence of greater and lesser, explicitly a modern analogue.
 
 **First prototype:** real scalar Fourier modes on a flat torus, where the eigenfunctions and eigenvalues of the Laplace operator are explicit. Let the artist inject/damp modes, invert the sign (exchanging maxima and minima), animate phase, and map the Hessian signature to color. Reveal contours, peaks, valleys, and saddles; use derivatives of the actual field. Track range and show finite-grid extrema as estimates.
@@ -76,8 +78,8 @@ The order below records the brainstorming directions, not the build order.
 
 ## Suggested build order
 
-1. Amoebae: initial prototype implemented; next, spectral landscapes.
-2. Spectral landscapes: moving contours, extrema exchange, and artist-controlled mode injection.
+1. Amoebae: initial prototype implemented.
+2. Spectral landscapes: initial prototype implemented; next, sphere inversion.
 3. Sphere inversion: real, striking changes of center; complements existing packing and lattice.
 4. Generative cusp: compact dynamical engine, then optional texture coupling.
 5. Omnividentia: test topological defects with material and line fields.
@@ -93,5 +95,6 @@ This order is provisional. A surprising, beautiful, mathematically sound small e
 - Use deterministic seeds and numerical invariant tests when possible; random/mutate should create related playable results, not invalid parameters.
 - Validate real mobile interaction, memory, PNG/video output and paused rendering before release. Raster tests alone do not establish Safari compatibility.
 - Keep deployment manual while the project is being developed. No Netlify deployment is required to implement this roadmap.
+
 
 

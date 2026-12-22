@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: eighteen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: nineteen geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -99,7 +99,12 @@ const modes=[
   history:'Cusa’s account of each thing containing the whole in a contracted way inspires this experiment in mathematical representation. Polynomial amoebas, coamoebas and tropical geometry were developed long after Cusa; these are modern analogies.',
   art:'Sample actual complex roots of a quadratic or linear Laurent polynomial in w, across logarithmic radii and phases of z. Display the resulting log-magnitude or argument images, compare the max-plus tropical curve, or lift the phases into spatial ribbons. Monomial amplitudes equal to zero remove their terms.',
   icon:'<path d="M4 34C10 30 8 24 16 21S25 8 33 5M4 8C12 12 9 21 18 21S26 25 36 34M20 20 20 36"/><circle cx="20" cy="20" r="5"/>',
-  params:[param('display','Representation',0,4,1,1,v=>['Amoeba','Amoeba + tropical','Tropical','Coamoeba','Spatial phase lift'][v]),param('quadratic','w² amplitude',0,200,1,100),param('bZero','w amplitude',5,400,1,195),param('bMinus','z⁻¹w amplitude',0,200,1,150),param('bPlus','zw amplitude',0,200,1,130),param('cZero','Constant amplitude',5,300,1,160),param('cMinus','z⁻¹ amplitude',0,200,1,30),param('cPlus','z amplitude',0,200,1,40),param('cFarMinus','z⁻² amplitude',0,200,1,26),param('cFarPlus','z² amplitude',0,200,1,27),param('phaseB','Mixed terms phase',0,360,1,36,v=>v+'°'),param('phaseC','Other terms phase',0,360,1,113,v=>v+'°'),param('drift','Coefficient phase motion',0,100,1,0),param('range','Logarithmic window',2,6,.1,3.6,v=>v.toFixed(1)),param('samples','Zero sample density',0,100,1,51),param('density','Density exposure',0,100,1,65),param('colorBy','Color encodes',0,3,1,1,v=>['arg z','arg w','Magnitude-ranked root','Log radius'][v]),param('orbit','Palette motion',0,100,1,40),param('threads','Phase trace count',0,32,1,18),param('skeleton','Tropical curve visibility',0,100,1,68),param('lift','Spatial phase height',0,100,1,75),param('guides','Coordinate guides',0,100,1,12)]}
+  params:[param('display','Representation',0,4,1,1,v=>['Amoeba','Amoeba + tropical','Tropical','Coamoeba','Spatial phase lift'][v]),param('quadratic','w² amplitude',0,200,1,100),param('bZero','w amplitude',5,400,1,195),param('bMinus','z⁻¹w amplitude',0,200,1,150),param('bPlus','zw amplitude',0,200,1,130),param('cZero','Constant amplitude',5,300,1,160),param('cMinus','z⁻¹ amplitude',0,200,1,30),param('cPlus','z amplitude',0,200,1,40),param('cFarMinus','z⁻² amplitude',0,200,1,26),param('cFarPlus','z² amplitude',0,200,1,27),param('phaseB','Mixed terms phase',0,360,1,36,v=>v+'°'),param('phaseC','Other terms phase',0,360,1,113,v=>v+'°'),param('drift','Coefficient phase motion',0,100,1,0),param('range','Logarithmic window',2,6,.1,3.6,v=>v.toFixed(1)),param('samples','Zero sample density',0,100,1,51),param('density','Density exposure',0,100,1,65),param('colorBy','Color encodes',0,3,1,1,v=>['arg z','arg w','Magnitude-ranked root','Log radius'][v]),param('orbit','Palette motion',0,100,1,40),param('threads','Phase trace count',0,32,1,18),param('skeleton','Tropical curve visibility',0,100,1,68),param('lift','Spatial phase height',0,100,1,75),param('guides','Coordinate guides',0,100,1,12)]},
+ {id:'spectral',name:'Maxima / Minima',short:'Spectral landscapes',ref:'De docta ignorantia · I.4 / contemporary spectral geometry',title:'The Landscape of Coinciding Extremes',subtitle:'Extrema exchange identities as a periodic world unfolds into new harmonics.',
+  history:'Cusa treats the coincidence of absolute maximum and minimum as a philosophical analogy beyond ordinary finite magnitudes. The Fourier field here is a modern, finite mathematical experiment, not a proof of that claim.',
+  art:'Build a real periodic scalar field from integer Fourier eigenmodes of a flat torus. Analytic derivatives give curvature signatures and candidate critical points; a whole-field sign reversal exchanges maxima and minima. A separate, adjustable near-flatness envelope introduces higher harmonics for artistic proliferation.',
+  icon:'<path d="M2 28 10 16 17 27 25 8 38 28M2 34H38M2 20Q12 3 20 20T38 20"/>',
+  params:[param('display','Representation',0,4,1,1,v=>['Contour field','Spatial terrain','Hessian signature','Gradient direction','Opposite pair'][v]),param('seed','Base spectral seed',0,99,1,19),param('modes','Base eigenmodes',2,26,1,15),param('frequency','Frequency ceiling',2,11,1,6),param('decay','High-mode damping',0,100,1,46),param('bias','Directional weighting',0,100,1,24),param('polarity','Base polarity',-100,100,1,100),param('cycle','Polarity oscillation',0,100,1,65),param('inverse','Whole-field inversion',0,1,1,0,v=>v?'Inverted':'Original'),param('flow','Mode phase motion',0,100,1,58),param('extraModes','Injected harmonics',0,14,1,6),param('injectSeed','Injection seed',0,99,1,42),param('injection','Injection strength',0,100,1,58),param('pressure','Near-zero bloom',0,100,1,75),param('resolution','Sampling resolution',0,100,1,60),param('contours','Contour brightness',0,100,1,62),param('bands','Contour frequency',2,24,1,14),param('height','Terrain elevation',0,100,1,65),param('surface','Terrain luminous skin',0,100,1,63),param('mesh','Terrain grid',0,100,1,55),param('meshColor','Terrain color encodes',0,2,1,1,v=>['Height','Hessian','Gradient'][v]),param('shade','Directional shading',0,100,1,75),param('markers','Critical-point markers',0,100,1,48),param('paletteOrbit','Palette motion',0,100,1,38)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -133,10 +138,10 @@ function renderUI(){
  $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
  $('modes').scrollLeft=modeScroll;
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
- const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();if(active.id==='amoeba'&&p.name==='display')updateAmoebaUI();invalidate()};wrap.append(label,input);return wrap}))};
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();if(active.id==='amoeba'&&p.name==='display')updateAmoebaUI();if(active.id==='spectral'&&(p.name==='display'||p.name==='inverse'))updateSpectralUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();updateAmoebaUI();
+ updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();updateAmoebaUI();updateSpectralUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -1237,7 +1242,222 @@ function amoebae(t){
  return d.terms.length+' MONOMIALS · '+d.count.toLocaleString('en-US')+' ZERO SAMPLES · '+['LOG IMAGE','LOG + TROPICAL','TROPICAL','ARG IMAGE','PHASE LIFT'][mode];
 }
 
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura,amoeba:amoebae};
+// Maxima / Minima: exact Fourier eigenmodes on a flat, periodic 2-torus.
+// The mode-bloom envelope is a designed artistic feedback, not an identity
+// between extrema or a solution of a reaction-diffusion PDE.
+const spectralBasisCache=new Map();
+function spectralBasis(seed,limit,count,extra=false){
+ const key=[seed,limit,count,+extra].join('/');
+ if(spectralBasisCache.has(key))return spectralBasisCache.get(key);
+ let state=(seed+1)*2654435761>>>0;
+ const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+ const options=[],high=extra?limit+5:limit;
+ for(let kx=0;kx<=high;kx++)for(let ky=-high;ky<=high;ky++){
+   if(kx===0&&ky<=0)continue;
+   const r=Math.hypot(kx,ky);
+   if(r>high+.01||r<1||extra&&r<=limit)continue;
+   options.push({kx,ky,r,rank:rand()+.035*r,phase:rand()*TAU,rate:.17+rand()*.85,weight:.55+rand()*.65});
+ }
+ options.sort((a,b)=>a.rank-b.rank);
+ const result=options.slice(0,count);
+ spectralBasisCache.set(key,result);while(spectralBasisCache.size>24)spectralBasisCache.delete(spectralBasisCache.keys().next().value);return result;
+}
+function spectralModes(config,t){
+ const cycle=config.cycle/100,basePolarity=config.polarity/100*(cycle>0?Math.cos(t*cycle*.66):1);
+ const bloom=(1-config.pressure/100)+config.pressure/100*Math.exp(-((basePolarity*basePolarity)/.075));
+ const sign=config.inverse?-1:1,flow=config.flow/100,decay=config.decay/100*1.45,bias=config.bias/100;
+ const base=spectralBasis(config.seed,config.frequency,config.modes),extra=spectralBasis(config.injectSeed,config.frequency,config.extraModes,true);
+ let norm=0;
+ const make=(list,isExtra)=>list.map(m=>{
+   const direction=(m.kx*m.kx-m.ky*m.ky)/(m.r*m.r),w=m.weight*Math.pow(m.r, -decay)*mix(1,.24+.76*Math.abs(.5+.5*direction),bias);
+   const amplitude=w*(isExtra?config.injection/100*bloom:basePolarity)*sign;
+   const phi=m.phase+flow*t*m.rate*(isExtra?-1:1);
+   norm+=w*w*(isExtra?(config.injection/100)**2:1)*.5;
+   return {...m,a:amplitude,phi};
+ });
+ const modes=[...make(base,false),...make(extra,true)];
+ return {modes,reference:Math.max(.001,Math.sqrt(norm)),basePolarity,bloom,baseCount:base.length,extraCount:extra.length};
+}
+function spectralAt(modes,x,y){
+ let u=0,gx=0,gy=0,xx=0,xy=0,yy=0;
+ for(const m of modes){
+   const ph=m.kx*x+m.ky*y+m.phi,c=m.a*Math.cos(ph),v=-m.a*Math.sin(ph);
+   u+=c;gx+=m.kx*v;gy+=m.ky*v;xx-=m.kx*m.kx*c;xy-=m.kx*m.ky*c;yy-=m.ky*m.ky*c;
+ }
+ return {u,gx,gy,xx,xy,yy};
+}
+function spectralGrid(modes,N){
+ const L=N*N,u=new Float32Array(L),gx=new Float32Array(L),gy=new Float32Array(L),xx=new Float32Array(L),xy=new Float32Array(L),yy=new Float32Array(L),step=TAU/N;
+ for(const m of modes){
+   if(Math.abs(m.a)<1e-12)continue;
+   const k=m.kx,l=m.ky,cd=Math.cos(k*step),sd=Math.sin(k*step),k2=k*k,l2=l*l,kl=k*l;
+   for(let y=0;y<N;y++){
+     let phase=l*y*step+m.phi,c=Math.cos(phase)*m.a,v=Math.sin(phase)*m.a;
+     for(let x=0;x<N;x++){
+       const i=y*N+x;u[i]+=c;gx[i]-=k*v;gy[i]-=l*v;xx[i]-=k2*c;xy[i]-=kl*c;yy[i]-=l2*c;
+       const next=c*cd-v*sd;v=v*cd+c*sd;c=next;
+     }
+   }
+ }
+ let min=Infinity,max=-Infinity;for(const v of u){if(v<min)min=v;if(v>max)max=v}
+ return {N,u,gx,gy,xx,xy,yy,min,max};
+}
+const spectralWrap=x=>((x%TAU)+TAU)%TAU;
+function spectralCritical(modes,grid,reference){
+ const {N,gx,gy}=grid,step=TAU/N,roots=[];
+ if(grid.max-grid.min<reference*1e-8)return roots;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const x1=(x+1)%N,y1=(y+1)%N,i=y*N+x,j=y*N+x1,k=y1*N+x,l=y1*N+x1;
+   if(Math.min(gx[i],gx[j],gx[k],gx[l])>0||Math.max(gx[i],gx[j],gx[k],gx[l])<0||Math.min(gy[i],gy[j],gy[k],gy[l])>0||Math.max(gy[i],gy[j],gy[k],gy[l])<0)continue;
+   let px=(x+.5)*step,py=(y+.5)*step,valid=true;
+   for(let it=0;it<9;it++){
+     const p=spectralAt(modes,px,py),det=p.xx*p.yy-p.xy*p.xy;
+     if(Math.hypot(p.gx,p.gy)<reference*1e-7)break;
+     if(Math.abs(det)<reference*reference*1e-13){valid=false;break}
+     const dx=(p.yy*p.gx-p.xy*p.gy)/det,dy=(p.xx*p.gy-p.xy*p.gx)/det,mag=Math.hypot(dx,dy);
+     if(!Number.isFinite(mag)||mag>step*5){valid=false;break}
+     px-=dx;py-=dy;
+   }
+   if(!valid)continue;
+   px=spectralWrap(px);py=spectralWrap(py);
+   const p=spectralAt(modes,px,py),det=p.xx*p.yy-p.xy*p.xy,trace=p.xx+p.yy;
+   if(Math.hypot(p.gx,p.gy)>reference*1e-5||Math.abs(det)<reference*reference*1e-9)continue;
+   const kind=det<0?0:trace>0?1:2; // saddle / minimum / maximum
+   if(roots.some(r=>Math.hypot(Math.min(Math.abs(r.x-px),TAU-Math.abs(r.x-px)),Math.min(Math.abs(r.y-py),TAU-Math.abs(r.y-py)))<step*.27))continue;
+   roots.push({x:px,y:py,z:p.u,kind});
+   if(roots.length>=640)return roots;
+ }
+ return roots;
+}
+let spectralCanvas=null,spectralContext=null;
+function spectralHue(mode,u,gx,gy,xx,xy,yy,ref,shift){
+ if(mode===2){
+   const trace=xx+yy,det=xx*yy-xy*xy,mag=Math.hypot(xx-yy,2*xy);
+   return (det<0?.42+.17*Math.tanh((xx-yy)/(mag+.001)):trace>0?.71:.12)+shift;
+ }
+ if(mode===3)return Math.atan2(gy,gx)/TAU+shift;
+ return .5+.38*Math.tanh(u/(ref*1.4))+shift;
+}
+function spectralRaster(g,mode,reference,config,t,invert=1){
+ const N=g.N;
+ if(!spectralCanvas){spectralCanvas=document.createElement('canvas');spectralContext=spectralCanvas.getContext('2d')}
+ if(!spectralContext)return null;
+ if(spectralCanvas.width!==N)spectralCanvas.width=N;if(spectralCanvas.height!==N)spectralCanvas.height=N;
+ const image=spectralContext.createImageData(N,N),cols=Array.from({length:128},(_,i)=>color(i/128).match(/\d+/g).map(Number));
+ const shift=t*config.paletteOrbit/100*.024,cont=config.contours/100,bands=config.bands,shade=config.shade/100,
+ flat=(g.max-g.min)/reference<1e-7;
+ for(let i=0;i<g.u.length;i++){
+   const u=g.u[i]*invert,gx=g.gx[i]*invert,gy=g.gy[i]*invert,xx=g.xx[i]*invert,xy=g.xy[i]*invert,yy=g.yy[i]*invert;
+   const hue=(spectralHue(mode,u,gx,gy,xx,xy,yy,reference,shift)%1+1)%1;
+   const rgb=cols[Math.min(127,Math.floor(128*hue))];
+   const q=u/reference;
+   // Contour spacing is fixed in reference units, not renormalized as
+   // the field flattens; no fabricated activity at the zero field.
+   const level=q*bands*.45,dist=Math.abs(level-Math.round(level)),gradient=Math.hypot(gx,gy)/reference*TAU/N*bands*.45;
+   const edge=flat?0:Math.exp(-Math.pow(dist/Math.max(.025,gradient*.57),2))*cont*.12;
+   const light=.5+.5*(-.55*gx+.83*gy)/Math.sqrt(gx*gx+gy*gy+reference*reference);
+   const fine=mode===2?Math.tanh(Math.hypot(xx-yy,2*xy)/reference*.055):mode===3?Math.tanh(Math.hypot(gx,gy)/reference*.28):Math.tanh(Math.abs(q)*.70);
+   const opacity=flat?0.08:clamp(.35+.36*fine+edge*.45,0,1);
+   for(let j=0;j<3;j++)image.data[i*4+j]=Math.round(clamp(rgb[j]*(.58+shade*light*.50)+edge*95,0,255));
+   image.data[i*4+3]=Math.round(opacity*255);
+ }
+ spectralContext.putImageData(image,0,0);return spectralCanvas;
+}
+function spectralLandscape(t){
+ const data=spectralModes(s,t),{modes,reference}=data,view=s.display,N=Math.round(68+s.resolution*.68),g=spectralGrid(modes,N);
+ const roots=s.markers>0?spectralCritical(modes,g,reference):[],counts=[0,0,0];for(const r of roots)counts[r.kind]++;
+ const hue=(mode,p,sign=1)=>spectralHue(mode,p.u*sign,p.gx*sign,p.gy*sign,p.xx*sign,p.xy*sign,p.yy*sign,reference,t*s.paletteOrbit/100*.024);
+ const markerColor=k=>k===0?color(.40):k===1?color(.72):color(.11);
+ let contourLines=null;
+ const mapContours=()=>{
+   if(contourLines)return contourLines;
+   const bins=Array.from({length:16},()=>[]),n=Math.round(46+s.resolution*.24),f=spectralGrid(modes,n),delta=reference/(s.bands*.45);
+   if(f.max-f.min>reference*1e-7)for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+     const x1=(x+1)%n,y1=(y+1)%n,values=[f.u[y*n+x],f.u[y*n+x1],f.u[y1*n+x1],f.u[y1*n+x]],lo=Math.ceil(Math.min(...values)/delta),hi=Math.floor(Math.max(...values)/delta);
+     if(lo>hi)continue;
+     const vertices=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];
+     for(let l=lo;l<=hi;l++){
+       const level=l*delta,hits=[];
+       for(let e=0;e<4;e++){
+         const e1=(e+1)%4,a=values[e],b=values[e1];if((a>=level)===(b>=level))continue;
+         const t=(level-a)/(b-a),p=vertices[e],q=vertices[e1];hits.push([mix(p[0],q[0],t)/n,mix(p[1],q[1],t)/n]);
+       }
+       for(let k=0;k+1<hits.length;k+=2)bins[((l%16)+16)%16].push([hits[k],hits[k+1]]);
+     }
+   }
+   contourLines=bins;return bins;
+ };
+ const drawMap=(cx,cy,rad,mode,sign=1)=>{
+   const p=spectralRaster(g,mode,reference,s,t,sign);
+   if(p){ctx.globalAlpha=.50+.48*s.glow/100;ctx.imageSmoothingEnabled=true;ctx.drawImage(p,cx-rad,cy-rad,2*rad,2*rad);ctx.globalAlpha=1}
+   const map=(x,y)=>[cx+(x/TAU*2-1)*rad,cy+(y/TAU*2-1)*rad];
+   if(s.contours>0){const bins=mapContours();
+     for(let k=0;k<bins.length;k++){
+       if(!bins[k].length)continue;ctx.beginPath();for(const [a,b] of bins[k]){ctx.moveTo(cx+(a[0]*2-1)*rad,cy+(a[1]*2-1)*rad);ctx.lineTo(cx+(b[0]*2-1)*rad,cy+(b[1]*2-1)*rad)}
+       ctx.strokeStyle=color((sign*k+16)%16/16+t*s.paletteOrbit/100*.024);ctx.globalAlpha=s.contours/100*.75*(.45+.55*s.glow/100);ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.74);ctx.stroke();
+     }ctx.globalAlpha=1;
+   }
+   if(s.markers>0)for(const r of roots){
+     const k=sign<0&&r.kind!==0?3-r.kind:r.kind,[x,y]=map(r.x,r.y),size=Math.max(1.5*dpr,Math.min(4*dpr,rad*.014)),alpha=s.markers/100*.85;
+     if(k===0){path([[x-size,y],[x+size,y]],markerColor(k),alpha,.85);path([[x,y-size],[x,y+size]],markerColor(k),alpha,.85)}
+     else{ctx.globalAlpha=alpha;ctx.strokeStyle=markerColor(k);ctx.lineWidth=Math.max(.5,dpr*s.stroke/100);ctx.beginPath();ctx.arc(x,y,size,0,TAU);ctx.stroke();ctx.globalAlpha=1;dot(x,y,size*.42,markerColor(k),alpha)}
+   }
+ };
+ if(view!==1){
+   if(view===4){
+     // Side by side on wide artboards, stacked on portrait artboards.
+     const wide=w>=h,rad=Math.min(scale*.62,(wide?w:h)*.22,Math.min(w,h)*.43);
+     if(wide){drawMap(centerX-rad*1.10,centerY,rad,0,1);drawMap(centerX+rad*1.10,centerY,rad,0,-1)}
+     else{drawMap(centerX,centerY-rad*1.10,rad,0,1);drawMap(centerX,centerY+rad*1.10,rad,0,-1)}
+   }else{
+     const rad=scale*1.08;
+     ctx.save();ctx.translate(centerX,centerY);ctx.rotate(s.yaw);ctx.translate(-centerX,-centerY);drawMap(centerX,centerY,rad,view);ctx.restore();
+   }
+ }else{
+   const n=Math.round(33+s.resolution*.22),meshData=spectralGrid(modes,n),points=[],bins=Array.from({length:24},()=>({faces:[],lines:[]}));
+   const ry=t*.105+.46,rx=.72,zoom=.77,amp=s.height/100*.92;
+   const lift=u=>Math.tanh(u/reference*.68)*amp;
+   const proj=(x,y,u)=>project([(x/TAU*2-1)*zoom,lift(u),(y/TAU*2-1)*zoom],ry,rx);
+   // Use the exact Fourier field for the mesh; the periodic edges coincide
+   // in field values though this view cuts the torus into a square chart.
+   for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){
+     const X=x/n*TAU,Y=y/n*TAU,i=(y%n)*n+x%n,p={u:meshData.u[i],gx:meshData.gx[i],gy:meshData.gy[i],xx:meshData.xx[i],xy:meshData.xy[i],yy:meshData.yy[i]},P=proj(X,Y,p.u);
+     points.push({p:P,h:((hue(s.meshColor===0?0:s.meshColor===1?2:3,p)%1+1)%1),u:p.u});
+   }
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+     const i=y*(n+1)+x,a=points[i],b=points[i+1],c=points[i+n+2],d=points[i+n+1],bin=Math.min(23,Math.floor(a.h*24));
+     bins[bin].faces.push([a.p,b.p,c.p,d.p]);bins[bin].lines.push([a.p,b.p],[a.p,d.p]);
+     if(x===n-1)bins[bin].lines.push([b.p,c.p]);if(y===n-1)bins[bin].lines.push([d.p,c.p]);
+   }
+   for(let j=0;j<bins.length;j++){
+     const c=color((j+.5)/24),b=bins[j];
+     if(s.surface>0){ctx.beginPath();for(const face of b.faces){ctx.moveTo(face[0][0],face[0][1]);for(let k=1;k<4;k++)ctx.lineTo(face[k][0],face[k][1]);ctx.closePath()}
+       ctx.globalAlpha=s.surface/100*.19*(.4+.6*s.glow/100);ctx.fillStyle=c;ctx.fill();}
+     if(s.mesh>0){ctx.beginPath();for(const [a,end] of b.lines){ctx.moveTo(a[0],a[1]);ctx.lineTo(end[0],end[1])}
+       ctx.strokeStyle=c;ctx.globalAlpha=s.mesh/100*.62*(.35+.65*s.glow/100);ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.72);ctx.stroke();}
+   }
+   ctx.globalAlpha=1;
+   // Actual level crossings along mesh edges form a second family of
+   // terrain contours, not decorative stripes detached from the field.
+   if(s.contours>0){
+     const bins=Array.from({length:16},()=>[]),delta=reference/(s.bands*.45);
+     if(g.max-g.min>reference*1e-7)for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+       const i=y*(n+1)+x,cs=[points[i],points[i+1],points[i+n+2],points[i+n+1]],lo=Math.ceil(Math.min(...cs.map(p=>p.u))/delta),hi=Math.floor(Math.max(...cs.map(p=>p.u))/delta);
+       for(let h0=lo;h0<=hi;h0++){
+         const level=h0*delta,hit=[];
+         for(let e=0;e<4;e++){const a=cs[e],b=cs[(e+1)%4];if((a.u>=level)===(b.u>=level))continue;const f=(level-a.u)/(b.u-a.u);hit.push([mix(a.p[0],b.p[0],f),mix(a.p[1],b.p[1],f)])}
+         for(let j=0;j+1<hit.length;j+=2)bins[((h0%16)+16)%16].push([hit[j],hit[j+1]]);
+       }
+     }
+     for(let j=0;j<16;j++){ctx.beginPath();for(const [a,b] of bins[j]){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.globalAlpha=s.contours/100*.56;ctx.strokeStyle=color(j/16+t*s.paletteOrbit/100*.024);ctx.lineWidth=Math.max(.4,dpr*s.stroke/100*.85);ctx.stroke()}
+   }
+   ctx.globalAlpha=1;
+   for(const root of roots){const p=proj(root.x,root.y,root.z);dot(p[0],p[1],Math.max(1.2,2.2*dpr),markerColor(root.kind),s.markers/100*.85)}
+ }
+ return data.baseCount+' + '+data.extraCount+' MODES · RANGE '+(g.max-g.min).toFixed(2)+(s.markers>0?' · ↑'+counts[2]+' ↓'+counts[1]+' ◇'+counts[0]:'')+' · POLARITY '+(data.basePolarity*(s.inverse?-1:1)).toFixed(2);
+}
+
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura,amoeba:amoebae,spectral:spectralLandscape};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -1346,6 +1566,12 @@ const amoebaForms={
  'amoeba-line':{quadratic:0,bZero:100,bMinus:0,bPlus:0,cZero:100,cMinus:0,cPlus:100,cFarMinus:0,cFarPlus:0,phaseB:0,phaseC:0}
 };
 for(const [id,form] of Object.entries(amoebaForms))$(id).onclick=()=>{if(active.id!=='amoeba')return;Object.assign(s,form);renderUI();invalidate();status('Polynomial coefficients replaced; appearance and view preserved.')};
+const spectralViews=[['spectral-map',0],['spectral-terrain',1],['spectral-hessian',2],['spectral-gradient',3],['spectral-pair',4]];
+function updateSpectralUI(){const is=active.id==='spectral';$('spectral-actions').style.display=is?'':'none';$('spectral-tools').style.display=is?'':'none';if(is){for(const [id,v] of spectralViews)$(id).setAttribute('aria-pressed',String(s.display===v));$('spectral-invert').setAttribute('aria-pressed',String(!!s.inverse));}}
+for(const [id,v] of spectralViews)$(id).onclick=()=>{if(active.id!=='spectral')return;s.display=v;renderUI();invalidate()};
+$('spectral-invert').onclick=()=>{if(active.id!=='spectral')return;s.inverse=1-s.inverse;renderUI();invalidate();status('Whole field sign reversed: maxima and minima exchange.')};
+$('spectral-inject').onclick=()=>{if(active.id!=='spectral')return;if(s.extraModes<14)s.extraModes=Math.min(14,s.extraModes+2);else s.injectSeed=(s.injectSeed+1)%100;s.injection=Math.max(35,s.injection);renderUI();invalidate();status('Higher eigenmodes injected.')};
+$('spectral-pure').onclick=()=>{if(active.id!=='spectral')return;s.extraModes=0;s.injection=0;renderUI();invalidate();status('Base Fourier modes only.')};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -1362,6 +1588,7 @@ canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();
+
 
 
 
