@@ -50,6 +50,8 @@ The order below records the brainstorming directions, not the build order.
 
 ### 5. Sphaera Inversa — centers without a privileged circumference
 
+**Status:** first prototype shipped as instrument XX, including Descartes and FCC packings, exact generalized sphere inversion, pole selection and finite clipping. Lie-quadric dynamics remain future work.
+
 **Theme:** the center-everywhere image, complementing Circumferentia and Figura U.
 
 **First prototype:** perform genuine circle/sphere inversion with a movable inversion pole, radius, seed spheres and reversible chart changes. Tangencies are preserved by inversion away from singularities. A sphere through the inversion pole becomes a plane; clip the near-infinite geometry rather than quietly clamp it into a tiny sphere. Permit the artist to add spheres or select a center. Color from signed radius or curvature.
@@ -79,8 +81,8 @@ The order below records the brainstorming directions, not the build order.
 ## Suggested build order
 
 1. Amoebae: initial prototype implemented.
-2. Spectral landscapes: initial prototype implemented; next, sphere inversion.
-3. Sphere inversion: real, striking changes of center; complements existing packing and lattice.
+2. Spectral landscapes: initial prototype implemented.
+3. Sphere inversion: initial prototype implemented; next, generative cusp.
 4. Generative cusp: compact dynamical engine, then optional texture coupling.
 5. Omnividentia: test topological defects with material and line fields.
 6. Self-rewriting atlas: only after state/history, reversible controls and performance budgets are defined.
@@ -95,6 +97,7 @@ This order is provisional. A surprising, beautiful, mathematically sound small e
 - Use deterministic seeds and numerical invariant tests when possible; random/mutate should create related playable results, not invalid parameters.
 - Validate real mobile interaction, memory, PNG/video output and paused rendering before release. Raster tests alone do not establish Safari compatibility.
 - Keep deployment manual while the project is being developed. No Netlify deployment is required to implement this roadmap.
+
 
 
 

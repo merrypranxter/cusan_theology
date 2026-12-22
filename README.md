@@ -8,7 +8,7 @@ This is an artistic interpretation of Cusa, not an attempt to prove theological 
 
 For future experiments, see the [experimental roadmap](ROADMAP.md).
 
-## Nineteen instruments
+## Twenty instruments
 
 | Instrument | Cusa's idea | Artistic mechanism |
 | --- | --- | --- |
@@ -31,6 +31,10 @@ For future experiments, see the [experimental roadmap](ROADMAP.md).
 | **Mensura — The Unknowable Shape** | Finite experimental judgment in *Idiota de staticis experimentis* (1450). | Two finite-angle tomographic observations of a common density field, with filtered backprojections and signed disagreement. |
 | **Amoebae — The Amoebae of All in All** | Cusa’s each-in-each read through modern mathematical representation, not a historical construction. | Actual sampled complex zeros of a Laurent polynomial, Log/Arg images, its Archimedean tropical curve, and a spatial phase lift. |
 | **Maxima / Minima — The Landscape of Coinciding Extremes** | The coincidence of absolute maximum and minimum (*On Learned Ignorance*, I.4), as a modern creative analogue. | Finite Fourier eigenmodes on a flat torus, analytic Hessians, approximate critical-point location, field inversion and higher-mode injection. |
+| **Sphaera Inversa — The Center That Becomes the Circumference** | The center-everywhere image (*On Learned Ignorance*, II.11), as a modern inversive analogue. | Exact Descartes and FCC tangent packings; spherical inversion, true sections, signed orientation, and the plane at a pole. |
+
+**Sphaera Inversa:** the Apollonian seed has signed bends −1, 2, 2, 3 and mutually tangent circles. Descartes reflection replaces one bend and bend-center by twice the sum of the other three minus the old value. These planar circles are also interpreted as spheres with coplanar centers. The FCC alternative uses integer parity-even lattice points with equal radii equal to half the nearest-neighbor spacing. Both are finite, bounded packings. For a sphere of radius r with center d relative to the inversion pole, inversion y=Kx/|x|² (K=R²) gives (|d|²−r²)|y|²−2K d·y+K²=0. When |d|²=r² this is an exact plane; otherwise the transformed sphere center is Kd/(|d|²−r²), and oriented radius is Kr/(|d|²−r²). The normalized implicit form is used for extreme-radius sections so the near-plane is not clamped. The source and inverted views are sections through the pole-height plane, with the inverted chart pole-relative. Spatial shows ordinary spheres and true meridians, with bounded slice stacks for very large spheres and planes. The artificial nested rim skins are explicitly decorative. Tap the source panel to choose a sphere or disable snapping to move an arbitrary pole; the focus slider selects the exact index in the size-sorted finite packing. The Sphere to plane button puts the pole exactly on the selected sphere. Local scale fits the selected radius and therefore compensates for changes in inversion radius; use fixed scale to see raw dilation. The finite chart clips the unbounded geometry. See [Inversion of space](https://math.libretexts.org/Bookshelves/Geometry/Euclidean_Plane_and_its_Relatives_%28Petrunin%29/16%3A_Spherical_geometry/16.03%3A_Section_3-).
+
 
 **Maxima / Minima:** a real periodic field is a finite sum of aₖ cos(kₓx + kᵧy + φₖ), with nonzero integer wavevectors. Each mode has Laplacian eigenvalue −(kₓ²+kᵧ²); gradients and Hessians are computed analytically. The Hessian display colors positive definite, negative definite, and indefinite curvature (these are not necessarily critical points). Candidate gradient zeros are refined by Newton iteration and classified by Hessian determinant and trace; counts are finite sampled estimates and omit degenerate points. Multiplying the entire field by −1 reverses gradients and Hessians and exchanges nondegenerate maxima and minima while leaving saddles. The base polarity can oscillate through zero. A separate Gaussian envelope increases higher-frequency injection near zero base polarity; disabling injection permits exact flattening. Invert field reverses ALL terms, including injected ones, whereas base polarity adjusts only the original modes. Inject modes adds up to fourteen higher modes and then changes their seed; Base modes only disables injection. The terrain is a height-compressed visualization of a cut of the periodic square, not an embedding of the torus. Contours approximate level crossings; the palette and lighting are an artistic mapping. The PDE and deformable metric proposals remain future research. No external dependencies.
 
@@ -63,7 +67,7 @@ For future experiments, see the [experimental roadmap](ROADMAP.md).
 
 ## Beryllus — the coincidence lens
 
-A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the nineteen instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
+A global, optional optical comparison tool inspired by Cusa’s imaginary intellectual lens in *On the Beryl* (1458). It can be enabled in the studio transport on **any** of the twenty instruments. Choose one geometry parameter; the circular region displays independent minimum and maximum snapshots at the same time and viewpoint, with optional current-value overlay. Move it with a pointer or the accessible X/Y sliders, adjust the diameter and maximum weighting, or turn off drag-to-move to rotate the underlying sculpture. The ordinary parameter state outside the lens remains unchanged. The lens is included in PNG/video captures and its configuration is saved in presets. It uses one reusable lens-sized canvas and two or three additional draw passes; the extra work can reduce frame rate with complex instruments, so it is off by default. This is an artistic comparison tool, not a historical optical device.
 
 ## Play
 
@@ -101,6 +105,7 @@ Fork it. Break it. Make things Cusa couldn't have imagined. Contributions and re
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright 2026 Astral Trash (Merry).
+
 
 
 

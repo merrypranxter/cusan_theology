@@ -1,5 +1,5 @@
 'use strict';
-/* Cusan Theology: nineteen geometrical meditations, not interchangeable effects.
+/* Cusan Theology: twenty geometrical meditations, not interchangeable effects.
    No external dependencies. The equations and artistic departures are documented in README.md. */
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 const param=(name,label,min,max,step,value,format)=>({name,label,min,max,step,value,format});
@@ -104,7 +104,12 @@ const modes=[
   history:'Cusa treats the coincidence of absolute maximum and minimum as a philosophical analogy beyond ordinary finite magnitudes. The Fourier field here is a modern, finite mathematical experiment, not a proof of that claim.',
   art:'Build a real periodic scalar field from integer Fourier eigenmodes of a flat torus. Analytic derivatives give curvature signatures and candidate critical points; a whole-field sign reversal exchanges maxima and minima. A separate, adjustable near-flatness envelope introduces higher harmonics for artistic proliferation.',
   icon:'<path d="M2 28 10 16 17 27 25 8 38 28M2 34H38M2 20Q12 3 20 20T38 20"/>',
-  params:[param('display','Representation',0,4,1,1,v=>['Contour field','Spatial terrain','Hessian signature','Gradient direction','Opposite pair'][v]),param('seed','Base spectral seed',0,99,1,19),param('modes','Base eigenmodes',2,26,1,15),param('frequency','Frequency ceiling',2,11,1,6),param('decay','High-mode damping',0,100,1,46),param('bias','Directional weighting',0,100,1,24),param('polarity','Base polarity',-100,100,1,100),param('cycle','Polarity oscillation',0,100,1,65),param('inverse','Whole-field inversion',0,1,1,0,v=>v?'Inverted':'Original'),param('flow','Mode phase motion',0,100,1,58),param('extraModes','Injected harmonics',0,14,1,6),param('injectSeed','Injection seed',0,99,1,42),param('injection','Injection strength',0,100,1,58),param('pressure','Near-zero bloom',0,100,1,75),param('resolution','Sampling resolution',0,100,1,60),param('contours','Contour brightness',0,100,1,62),param('bands','Contour frequency',2,24,1,14),param('height','Terrain elevation',0,100,1,65),param('surface','Terrain luminous skin',0,100,1,63),param('mesh','Terrain grid',0,100,1,55),param('meshColor','Terrain color encodes',0,2,1,1,v=>['Height','Hessian','Gradient'][v]),param('shade','Directional shading',0,100,1,75),param('markers','Critical-point markers',0,100,1,48),param('paletteOrbit','Palette motion',0,100,1,38)]}
+  params:[param('display','Representation',0,4,1,1,v=>['Contour field','Spatial terrain','Hessian signature','Gradient direction','Opposite pair'][v]),param('seed','Base spectral seed',0,99,1,19),param('modes','Base eigenmodes',2,26,1,15),param('frequency','Frequency ceiling',2,11,1,6),param('decay','High-mode damping',0,100,1,46),param('bias','Directional weighting',0,100,1,24),param('polarity','Base polarity',-100,100,1,100),param('cycle','Polarity oscillation',0,100,1,65),param('inverse','Whole-field inversion',0,1,1,0,v=>v?'Inverted':'Original'),param('flow','Mode phase motion',0,100,1,58),param('extraModes','Injected harmonics',0,14,1,6),param('injectSeed','Injection seed',0,99,1,42),param('injection','Injection strength',0,100,1,58),param('pressure','Near-zero bloom',0,100,1,75),param('resolution','Sampling resolution',0,100,1,60),param('contours','Contour brightness',0,100,1,62),param('bands','Contour frequency',2,24,1,14),param('height','Terrain elevation',0,100,1,65),param('surface','Terrain luminous skin',0,100,1,63),param('mesh','Terrain grid',0,100,1,55),param('meshColor','Terrain color encodes',0,2,1,1,v=>['Height','Hessian','Gradient'][v]),param('shade','Directional shading',0,100,1,75),param('markers','Critical-point markers',0,100,1,48),param('paletteOrbit','Palette motion',0,100,1,38)]},
+ {id:'inversa',name:'Sphaera Inversa',short:'Spherical inversion',ref:'De docta ignorantia · II.11 / contemporary inversive geometry',title:'The Center That Becomes the Circumference',subtitle:'A chosen sphere can become the enclosure; a surface through the pole becomes a plane.',
+  history:'Cusa’s center-everywhere image inspires an experiment in changing geometrical centers. Spherical inversion is a modern mathematical analogue here, not a reconstruction of Cusa’s cosmology.',
+  art:'An exact tangent packing is transformed by inversion in a sphere. The generalized sphere equation retains negative orientation and the plane at infinity. Choose a source center, move the pole, or put it exactly on the selected surface. View true planar slices or a spatial orthographic projection.',
+  icon:'<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10"/><circle cx="29" cy="20" r="3"/><path d="M20 3V37M3 20H37"/>',
+  params:[param('display','Representation',0,3,1,2,v=>['Source section','Inverted section','Split comparison','Spatial inversion'][v]),param('family','Source packing',0,1,1,0,v=>v?'FCC spheres':'Apollonian packing'),param('depth','Packing depth / extent',1,5,1,4),param('poleMode','Inversion pole',0,3,1,1,v=>['Free coordinates','Selected center','On selected surface','Orbit selected sphere'][v]),param('focus','Selected sphere',0,507,1,5,v=>String(v+1)),param('poleX','Free pole X',-150,150,1,0),param('poleY','Free pole Y',-150,150,1,0),param('poleZ','Free pole Z',-150,150,1,0),param('angle','Pole angle',0,360,1,36,v=>v+'°'),param('tilt','Pole inclination (FCC)',-90,90,1,13,v=>v+'°'),param('distance','Orbit distance',30,170,1,76,v=>v+'% of radius'),param('orbit','Pole orbit speed',0,100,1,45),param('radius','Inversion radius',10,180,1,72,v=>(v/100).toFixed(2)),param('fit','Fit selected radius',0,1,1,1,v=>v?'Local scale':'Fixed scale'),param('span','Inverted chart window',0,100,1,50,v=>Math.pow(2,(v-50)/12).toFixed(2)+'×'),param('snap','Tap source',0,1,1,1,v=>v?'Choose center':'Move free pole'),param('colorBy','Color encodes',0,3,1,0,v=>['Orientation','Packing generation','Curvature','Sphere identity'][v]),param('skin','Luminous sphere skins',0,100,1,65),param('rings','Decorative concentric skins',0,4,1,1),param('meridians','Spatial meridians',0,8,1,4),param('guides','Inversion sphere guide',0,100,1,60),param('paletteOrbit','Palette motion',0,100,1,32)]}
 ];
 const palettes=[
  {name:'Spectral relic',colors:['#ff4ca3','#ffb552','#f6ea8e','#6bfad5','#45b8ff','#b491ff']},
@@ -138,10 +143,10 @@ function renderUI(){
  $('modes').replaceChildren(...modes.map(m=>{const b=document.createElement('button');b.className='mode';b.setAttribute('aria-pressed',String(m===active));b.innerHTML='<svg class="mode-icon" viewBox="0 0 40 40" aria-hidden="true">'+m.icon+'</svg><span class="mode-text"><strong>'+m.name+'</strong><small>'+m.short+'</small></span>';b.onclick=()=>choose(m);return b}));
  $('modes').scrollLeft=modeScroll;
  $('latin-ref').textContent=active.ref;$('mode-title').textContent=active.title;$('mode-subtitle').textContent=active.subtitle;$('history').textContent=active.history;$('interpretive').textContent=active.art;
- const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();if(active.id==='amoeba'&&p.name==='display')updateAmoebaUI();if(active.id==='spectral'&&(p.name==='display'||p.name==='inverse'))updateSpectralUI();invalidate()};wrap.append(label,input);return wrap}))};
+ const build=(id,params)=>{$(id).replaceChildren(...params.map(p=>{const wrap=document.createElement('div');wrap.className='control';const label=document.createElement('label');label.className='control-label';label.htmlFor='control-'+p.name;label.append(p.label);const out=document.createElement('output');out.htmlFor=label.htmlFor;out.id='value-'+p.name;out.textContent=p.format?p.format(s[p.name]):s[p.name];label.append(out);const input=document.createElement('input');input.id=label.htmlFor;input.type='range';input.min=p.min;input.max=p.max;input.step=p.step;input.value=s[p.name];input.oninput=()=>{s[p.name]=Number(input.value);out.textContent=p.format?p.format(s[p.name]):s[p.name];if(active.id==='posse'&&p.name==='display')updatePosseUI();if(active.id==='globi'&&p.name==='driver')updateGlobiUI();if(active.id==='mensura'&&p.name==='display')updateMensuraUI();if(active.id==='amoeba'&&p.name==='display')updateAmoebaUI();if(active.id==='spectral'&&(p.name==='display'||p.name==='inverse'))updateSpectralUI();if(active.id==='inversa'&&['display','family','depth','focus'].includes(p.name))updateInverseUI();invalidate()};wrap.append(label,input);return wrap}))};
  build('geometry-controls',active.params);build('appearance-controls',appearance);
  $('witness-actions').style.display=active.id==='visio'?'':'none';
- updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();updateAmoebaUI();updateSpectralUI();
+ updateBerylUI();updatePosseUI();updateGlobiUI();$('figu-actions').style.display=active.id==='figu'?'':'none';updateMensuraUI();updateAmoebaUI();updateSpectralUI();updateInverseUI();
  $('palette').replaceChildren(...palettes.map((p,i)=>{const b=document.createElement('button');b.className='swatch';b.style.background='linear-gradient(135deg,'+p.colors.join(',')+')';b.setAttribute('aria-label',p.name);b.title=p.name;b.setAttribute('aria-pressed',String(i===s.palette));b.onclick=()=>{s.palette=i;for(const [j,swatch] of Array.from($('palette').children).entries())swatch.setAttribute('aria-pressed',String(i===j));invalidate()};return b}));updatePlay();
 }
 function updatePlay(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('live-state').textContent=playing?'● LIVE':'Ⅱ PAUSED';$('live-state').style.color=playing?'var(--cyan)':'var(--gold)'}
@@ -1457,7 +1462,231 @@ function spectralLandscape(t){
  return data.baseCount+' + '+data.extraCount+' MODES · RANGE '+(g.max-g.min).toFixed(2)+(s.markers>0?' · ↑'+counts[2]+' ↓'+counts[1]+' ◇'+counts[0]:'')+' · POLARITY '+(data.basePolarity*(s.inverse?-1:1)).toFixed(2);
 }
 
-const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura,amoeba:amoebae,spectral:spectralLandscape};
+// Sphaera Inversa: Descartes circle packing, FCC sphere packing, and exact
+// inversion x -> K*x/|x|^2 relative to a selected pole. The generalized
+// sphere equation a|x|² - 2 b·x + c = 0 retains the plane at a=0.
+const invPackingCache=new Map();
+function invPacking(config){
+ const key=[config.family,config.depth].join('/');
+ if(invPackingCache.has(key))return invPackingCache.get(key);
+ let out=[];
+ if(config.family===0){
+   const make=(b,x,y)=>({bend:b,x:b*x,y:b*y}),initial=[make(-1,0,0),make(2,-.5,0),make(2,.5,0),make(3,0,2/3)],seen=new Set();
+   const add=(d,level)=>{
+     if(Math.abs(d.bend)<1e-10)return;
+     const p=[d.x/d.bend,d.y/d.bend,0],r=1/d.bend,id=[...p,r].map(v=>v.toFixed(10)).join('/');
+     if(seen.has(id))return;seen.add(id);out.push({p,r,level});
+   };
+   initial.forEach(d=>add(d,0));
+   const recurse=(tuple,previous,depth)=>{
+     if(depth>config.depth||out.length>=508)return;
+     for(let i=0;i<4;i++){
+       if(i===previous)continue;
+       const old=tuple[i],sum=tuple.reduce((v,d,k)=>k===i?v:[v[0]+d.bend,v[1]+d.x,v[2]+d.y],[0,0,0]),reflected={bend:2*sum[0]-old.bend,x:2*sum[1]-old.x,y:2*sum[2]-old.y};
+       if(Math.abs(reflected.bend)<1e-10)continue;
+       add(reflected,depth);const next=tuple.slice();next[i]=reflected;recurse(next,i,depth+1);
+     }
+   };
+   recurse(initial,-1,1);
+ }else{
+   // Integer parity-even points form the FCC lattice. Nearest-neighbor
+   // distance sqrt(2)*step gives exact tangent equal spheres.
+   const L=Math.min(config.depth,4),step=.92/Math.max(1,L),r=step/Math.sqrt(2);
+   for(let x=-L;x<=L;x++)for(let y=-L;y<=L;y++)for(let z=-L;z<=L;z++){
+     if((x+y+z)%2!==0||Math.hypot(x,y,z)>L+.35)continue;
+     out.push({p:[x*step,y*step,z*step],r,level:Math.round(Math.hypot(x,y,z))});
+   }
+ }
+ out.sort((a,b)=>Math.abs(b.r)-Math.abs(a.r)||a.p[0]-b.p[0]||a.p[1]-b.p[1]||a.p[2]-b.p[2]);
+ invPackingCache.set(key,out);while(invPackingCache.size>10)invPackingCache.delete(invPackingCache.keys().next().value);return out;
+}
+function invPole(config,packing,t){
+ const index=clamp(Math.round(config.focus),0,packing.length-1),selected=packing[index],r=Math.abs(selected.r),angle=config.angle*Math.PI/180;
+ if(config.poleMode===0)return {p:[config.poleX/100,config.poleY/100,config.poleZ/100],selected,index};
+ if(config.poleMode===1)return {p:selected.p.slice(),selected,index};
+ const a=angle+(config.poleMode===3?t*.42*config.orbit/100:0),tilt=config.family===0?0:config.tilt*Math.PI/180,d=[Math.cos(a)*Math.cos(tilt),Math.sin(a)*Math.cos(tilt),Math.sin(tilt)];
+ const factor=config.poleMode===2?1:config.distance/100;
+ return {p:selected.p.map((v,i)=>v+d[i]*r*factor),selected,index};
+}
+function invEquation(sphere,pole,K,extent,invert){
+ const d=sphere.p.map((v,i)=>v-pole[i]),q=d.reduce((a,v)=>a+v*v,0)-sphere.r*sphere.r;
+ // Source is centered on the source chart origin in x and y, and on the
+ // pole's z for its exact planar section. Inversion is pole-relative.
+ if(!invert){
+   const b=[sphere.p[0]*extent,sphere.p[1]*extent,d[2]*extent],c=sphere.p[0]**2+sphere.p[1]**2+d[2]**2-sphere.r*sphere.r;
+   return {a:extent*extent,b,c,orientation:Math.sign(sphere.r),plane:false};
+ }
+ const exactPlane=Math.abs(q)<=1e-12*Math.max(1e-8,...d.map(v=>v*v),sphere.r*sphere.r);
+ return {a:exactPlane?0:q*extent*extent,b:d.map(v=>K*v*extent),c:K*K,orientation:exactPlane?0:Math.sign(sphere.r*q),plane:exactPlane};
+}
+function invNormalize(e){
+ const k=Math.max(Math.abs(e.a),Math.abs(e.c),...e.b.map(Math.abs),1e-30);
+ return {...e,a:e.a/k,b:e.b.map(v=>v/k),c:e.c/k};
+}
+function invRotate([x,y,z],ax,ay,az=0){
+ let c=Math.cos(az),s=Math.sin(az);[x,y]=[x*c-y*s,x*s+y*c];
+ c=Math.cos(ay);s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];
+ c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];return [x,y,z];
+}
+function invSphere(e){
+ const {a,b,c}=e;if(a===0)return null;
+ const disc=b.reduce((v,k)=>v+k*k,0)-a*c;
+ if(disc<0)return null;
+ return {p:b.map(v=>v/a),r:Math.sqrt(disc)/Math.abs(a)};
+}
+function invClipLine(bx,by,c,L=1){
+ const d=bx*bx+by*by;if(d<1e-24)return [];
+ const x=bx*c/(2*d),y=by*c/(2*d),vx=-by/Math.sqrt(d),vy=bx/Math.sqrt(d);
+ let lo=-Infinity,hi=Infinity,ok=true;
+ for(const [p,v] of [[x,vx],[y,vy]]){if(Math.abs(v)<1e-12){if(Math.abs(p)>L)ok=false;continue}const a=(-L-p)/v,b=(L-p)/v;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))}
+ return ok&&lo<=hi?[[x+lo*vx,y+lo*vy],[x+hi*vx,y+hi*vy]]:[];
+}
+function invSection(e,z=0){
+ const a=e.a,[bx,by,bz]=e.b,c=e.c+a*z*z-2*bz*z,disc=bx*bx+by*by-a*c;
+ if(a===0)return {kind:'line',points:invClipLine(bx,by,c)};
+ if(disc<=0)return {kind:'none'};
+ const x=bx/a,y=by/a,r=Math.sqrt(disc)/Math.abs(a);
+ if(!Number.isFinite(r))return {kind:'none'};
+ if(r<4&&Math.abs(x)<6&&Math.abs(y)<6){
+   if(Math.abs(x)-r>1.02||Math.abs(y)-r>1.02)return {kind:'none'};
+   return {kind:'circle',x,y,r};
+ }
+ // Large spheres can be nearly planar in the chart. Solve the implicit
+ // equation along the better-conditioned axis; never cap the radius.
+ const swap=Math.abs(by)>Math.abs(bx),bu=swap?by:bx,bv=swap?bx:by,paths=[[],[]],result=[];
+ const flush=k=>{if(paths[k].length>1)result.push(paths[k]);paths[k]=[]};
+ let last=[null,null];
+ for(let j=0;j<=160;j++){
+   const v=-1.015+2.03*j/160,k=a*v*v-2*bv*v+c,D=bu*bu-a*k;
+   if(D<0){flush(0);flush(1);last=[null,null];continue}
+   const q=bu+(bu<0?-1:1)*Math.sqrt(D),roots=Math.abs(q)>1e-24?[q/a,k/q]:[(bu+Math.sqrt(D))/a,(bu-Math.sqrt(D))/a];
+   for(let i=0;i<2;i++){
+     const u=roots[i];if(!Number.isFinite(u)||Math.abs(u)>1.04||last[i]!==null&&Math.abs(u-last[i])>.24)flush(i);
+     if(Number.isFinite(u)&&Math.abs(u)<=1.04)paths[i].push(swap?[v,u]:[u,v]);
+     last[i]=Number.isFinite(u)?u:null;
+   }
+ }
+ flush(0);flush(1);return {kind:'paths',paths:result};
+}
+function invChartLayout(config,pole){
+ const R=config.radius/100,K=R*R,sourceExtent=1.12,chosen=Math.abs(pole.selected.r);
+ const span=Math.pow(2,(config.span-50)/12),extent=config.fit&&config.poleMode!==0?Math.max(.00001,K/chosen*1.18*span):span;
+ const wide=w>=h*.92,rad=Math.min(scale*1.04,(wide?w:h)*.228,Math.min(w,h)*.45);
+ const full=scale*1.10,panels=config.display===2?(wide?[{cx:centerX-rad*1.08,cy:centerY,rad,invert:false},{cx:centerX+rad*1.08,cy:centerY,rad,invert:true}]:[{cx:centerX,cy:centerY-rad*1.08,rad,invert:false},{cx:centerX,cy:centerY+rad*1.08,rad,invert:true}]):[{cx:centerX,cy:centerY,rad:full,invert:config.display!==0}];
+ return {panels,K,sourceExtent,extent};
+}
+function invHue(sphere,index,e,pole){
+ if(s.colorBy===0)return e.orientation<0?.78:e.plane?.92:.13+.19*Math.tanh(Math.log(Math.abs(sphere.r))*-.5);
+ if(s.colorBy===1)return (sphere.level*.15+.08);
+ if(s.colorBy===2){const disc=e.b.reduce((v,k)=>v+k*k,0)-e.a*e.c,k=Math.abs(e.a)/Math.sqrt(Math.max(1e-24,disc));return .5+.25*Math.tanh(Math.log(Math.max(1e-12,k))*.7)}
+ return index*.61803398875;
+}
+function sphaeraInversa(t){
+ const packing=invPacking(s),pole=invPole(s,packing,t),layout=invChartLayout(s,pole),{K,sourceExtent,extent}=layout;
+ const spatial=s.display===3,ry=.43+t*.11+s.yaw,rx=.30+s.pitch,ringCount=s.meridians,opacity=s.skin/100,sw=s.stroke/100;
+ let planes=0,visible=0;
+ if(!spatial){
+   for(const panel of layout.panels){
+     const {cx,cy,rad,invert}=panel,E=invert?extent:sourceExtent,map=([x,y])=>[cx+x*rad,cy-y*rad];
+     ctx.save();ctx.beginPath();ctx.rect(cx-rad,cy-rad,2*rad,2*rad);ctx.clip();
+     for(let i=0;i<packing.length;i++){
+       const sphere=packing[i],e=invNormalize(invEquation(sphere,pole.p,K,E,invert)),section=invSection(e),selected=i===pole.index,hue=invHue(sphere,i,e,pole)+t*s.paletteOrbit/100*.025,c=color(hue);
+       if(e.plane)planes++;
+       const weight=selected?1.65:1,alpha=(.34+.52*s.glow/100)*(selected?1:.82);
+       if(section.kind==='circle'){
+         const px=cx+section.x*rad,py=cy-section.y*rad,R=section.r*rad;if(R<.6*dpr)continue;
+         visible++;
+         ctx.beginPath();ctx.arc(px,py,R,0,TAU);
+         if(opacity>0&&R>4*dpr&&R<rad*3){
+           const clear=c.replace('rgb(','rgba(').replace(')',',0)'),g=ctx.createRadialGradient(px,py,R*.15,px,py,R);
+           g.addColorStop(0,clear);g.addColorStop(.68,clear);g.addColorStop(.92,c);g.addColorStop(1,clear);
+           ctx.fillStyle=g;ctx.globalAlpha=opacity*.17;ctx.fill();
+         }
+         ctx.globalAlpha=alpha;ctx.strokeStyle=c;ctx.lineWidth=Math.max(.4,dpr*sw*weight*(R>9*dpr?1.05:.74));ctx.stroke();ctx.globalAlpha=1;
+         if(s.rings>0&&R>9*dpr&&R<rad*2){
+           // Additional interior rings are optical decoration, not members
+           // of the original packing; their visibility has its own control.
+           for(let j=1;j<=s.rings;j++){
+             const r=R*(1-j/(s.rings+1)*.45),h2=hue+j*.043;
+             ctx.beginPath();ctx.arc(px,py,r,0,TAU);ctx.strokeStyle=color(h2);ctx.globalAlpha=.10+.18*opacity;ctx.lineWidth=Math.max(.4,dpr*sw*.65);ctx.stroke();
+           }ctx.globalAlpha=1;
+         }
+       }else if(section.kind==='line'&&section.points.length){visible++;path(section.points.map(map),c,1,2.0)}
+       else if(section.kind==='paths'&&section.paths.length){visible++;for(const points of section.paths)path(points.map(map),c,alpha,weight)}
+     }
+     if(s.guides>0){
+       const c=color(.9),a=s.guides/100*.55,point=invert?[0,0]:[pole.p[0]/E,pole.p[1]/E],q=map(point),R=s.radius/100/E*rad;
+       ctx.globalAlpha=a;ctx.lineWidth=Math.max(.5,dpr*sw*.9);ctx.strokeStyle=c;ctx.setLineDash([4*dpr,5*dpr]);ctx.beginPath();ctx.arc(q[0],q[1],R,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+       path([[q[0]-6*dpr,q[1]],[q[0]+6*dpr,q[1]]],c,a,1.1);path([[q[0],q[1]-6*dpr],[q[0],q[1]+6*dpr]],c,a,1.1);
+     }
+     ctx.restore();
+     if(layout.panels.length>1){ctx.globalAlpha=.7;ctx.fillStyle=color(.9);ctx.font=Math.max(10,11*dpr)+'px monospace';ctx.textAlign='center';ctx.fillText(invert?'INVERTED':'SOURCE',cx,cy-rad-8*dpr);ctx.globalAlpha=1}
+   }
+ }else{
+   // Rotate the generalized sphere equation before slicing the finite
+   // viewing box. Finite ordinary spheres receive true 3D meridians.
+   const rad=scale*.94,projected=p=>[centerX+p[0]*rad,centerY-p[1]*rad],L=1;
+   ctx.save();ctx.beginPath();ctx.rect(centerX-rad,centerY-rad,2*rad,2*rad);ctx.clip();
+   for(let i=0;i<packing.length;i++){
+     const sphere=packing[i],e=invNormalize(invEquation(sphere,pole.p,K,extent,true)),q={...e,b:invRotate(e.b,rx,ry)},sp=invSphere(q),hue=invHue(sphere,i,e,pole)+t*s.paletteOrbit/100*.025,c=color(hue);
+     if(e.plane)planes++;
+     if(sp&&sp.r<2.4&&sp.p.every(v=>Math.abs(v)<3.5)){
+       const R=sp.r*rad;if(R<.6*dpr||sp.p.some(v=>Math.abs(v)-sp.r>L))continue;
+       visible++;const [x,y]=projected(sp.p);
+       ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.strokeStyle=c;ctx.globalAlpha=(.36+.44*s.glow/100);ctx.lineWidth=Math.max(.4,dpr*sw*(i===pole.index?1.5:.88));ctx.stroke();ctx.globalAlpha=1;
+       if(opacity>0&&R>4*dpr){ctx.globalAlpha=opacity*.12;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1}
+       if(R>5*dpr){
+         const count=R>16*dpr?ringCount:Math.min(2,ringCount),segments=R>20*dpr?40:22;
+         for(let j=0;j<count;j++){
+           const points=[],phi=j/count*Math.PI;
+           for(let k=0;k<=segments;k++){const a=k/segments*TAU,v=invRotate([Math.cos(a)*Math.cos(phi),Math.sin(a),Math.cos(a)*Math.sin(phi)],rx,ry);points.push(projected(v.map((v,i)=>sp.p[i]+v*sp.r)))}
+           path(points,c,.32+.20*opacity,.72);
+         }
+       }
+     }else{
+       let hit=false;
+       // At infinity: exact plane or large-sphere sections of a bounded
+       // view box. Each still satisfies the generalized sphere equation.
+       for(let j=0;j<=8;j++){
+         const z=-1+j*.25,section=invSection(q,z),alpha=.27+j*.045;
+         if(section.kind==='circle'&&section.r*rad>.7*dpr){hit=true;ctx.beginPath();ctx.arc(centerX+section.x*rad,centerY-section.y*rad,section.r*rad,0,TAU);ctx.globalAlpha=alpha;ctx.strokeStyle=c;ctx.lineWidth=Math.max(.4,dpr*sw);ctx.stroke();ctx.globalAlpha=1}
+         else if(section.kind==='line'&&section.points.length){hit=true;path(section.points.map(projected),c,alpha,1.1)}
+         else if(section.kind==='paths'&&section.paths.length){hit=true;for(const line of section.paths)path(line.map(projected),c,alpha,.85)}
+         else if(e.plane&&Math.abs(q.b[0])+Math.abs(q.b[1])<1e-12&&Math.abs(q.c-2*q.b[2]*z)<1e-9){hit=true;path([[-1,-1],[1,-1],[1,1],[-1,1]].map(projected),c,.45,1,true)}
+       }
+       // A plane parallel to the screen has no line intersection for a
+       // generic slice depth. Display its exact bounded face at z=c/(2bz).
+       if(e.plane&&Math.abs(q.b[0])+Math.abs(q.b[1])<1e-12&&Math.abs(q.b[2])>1e-12&&Math.abs(q.c/(2*q.b[2]))<=1){
+         hit=true;for(let j=0;j<=12;j++){const v=-1+j/6;path([[-1,v],[1,v]].map(projected),c,.5,.9);path([[v,-1],[v,1]].map(projected),c,.5,.9)}
+       }
+       if(hit)visible++;
+     }
+   }
+   ctx.restore();
+ }
+ return packing.length+' SPHERES · '+visible+' VISIBLE · '+planes+' PLANES · POLE '+(pole.index+1)+' · R '+(s.radius/100).toFixed(2);
+}
+function updateInverseUI(){
+ const is=active.id==='inversa';$('inversa-actions').style.display=is?'':'none';$('inversa-tools').style.display=is?'':'none';
+ if(is){const max=invPacking(s).length-1;s.focus=clamp(Math.round(s.focus),0,max);$('control-focus').max=max;$('control-focus').value=s.focus;$('value-focus').textContent=String(s.focus+1);for(const [id,v] of inverseViews)$(id).setAttribute('aria-pressed',String(s.display===v));canvas.style.cursor=berylByMode[active.id].enabled&&berylByMode[active.id].move||s.display===0||s.display===2?'crosshair':'';canvas.setAttribute('aria-label',berylByMode[active.id].enabled&&berylByMode[active.id].move?'Drag to move the Beryllus lens.':s.display===0||s.display===2?'Source packing. Tap a source sphere to choose its center, or move a free pole.':'Inverted packing. Drag to rotate the spatial view.')}
+}
+function inversePointer(e){
+ if(active.id!=='inversa'||s.display!==0&&s.display!==2)return false;
+ const packing=invPacking(s),pole=invPole(s,packing,time+s.phase*Math.PI/180),p=invChartLayout(s,pole).panels[0],r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width,y=(e.clientY-r.top)*h/r.height;
+ if(Math.abs(x-p.cx)>p.rad||Math.abs(y-p.cy)>p.rad)return false;
+ const X=(x-p.cx)/p.rad*1.12,Y=-(y-p.cy)/p.rad*1.12;
+ if(s.snap){
+   let best=-1,score=Infinity;
+   for(let i=0;i<packing.length;i++){const n=packing[i],d=Math.hypot(n.p[0]-X,n.p[1]-Y),r=Math.abs(n.r),dz=n.p[2]-pole.p[2];if(Math.abs(dz)>r)continue;const section=Math.sqrt(Math.max(0,r*r-dz*dz)),q=d/Math.max(section,.015);if(q<=1.08&&section<score){score=section;best=i}}
+   if(best<0)for(let i=0;i<packing.length;i++){const n=packing[i],v=Math.hypot(n.p[0]-X,n.p[1]-Y,n.p[2]-pole.p[2]);if(v<score){score=v;best=i}}
+   if(best>=0){s.focus=best;s.poleMode=1}
+ }else{s.poleX=clamp(Math.round(X*100),-150,150);s.poleY=clamp(Math.round(Y*100),-150,150);s.poleZ=clamp(Math.round(pole.p[2]*100),-150,150);s.poleMode=0}
+ for(const key of ['focus','poleMode','poleX','poleY','poleZ']){
+   const param=active.params.find(p=>p.name===key),input=$('control-'+key),out=$('value-'+key);if(input)input.value=s[key];if(out)out.textContent=param.format?param.format(s[key]):s[key];
+ }invalidate();return true;
+}
+
+const drawings={docta,coinc,trinitas,complicatio,circum,figp,murus,nexus,visio,quod,hopf,nonaliud,posse,possest,globi,figu:figuraU,mensura,amoeba:amoebae,spectral:spectralLandscape,inversa:sphaeraInversa};
 
 // Beryllus is a non-destructive, per-instrument overlay. Only temporary parameter
 // snapshots are rendered; stored parameters and the normal animation remain untouched.
@@ -1572,6 +1801,11 @@ for(const [id,v] of spectralViews)$(id).onclick=()=>{if(active.id!=='spectral')r
 $('spectral-invert').onclick=()=>{if(active.id!=='spectral')return;s.inverse=1-s.inverse;renderUI();invalidate();status('Whole field sign reversed: maxima and minima exchange.')};
 $('spectral-inject').onclick=()=>{if(active.id!=='spectral')return;if(s.extraModes<14)s.extraModes=Math.min(14,s.extraModes+2);else s.injectSeed=(s.injectSeed+1)%100;s.injection=Math.max(35,s.injection);renderUI();invalidate();status('Higher eigenmodes injected.')};
 $('spectral-pure').onclick=()=>{if(active.id!=='spectral')return;s.extraModes=0;s.injection=0;renderUI();invalidate();status('Base Fourier modes only.')};
+const inverseViews=[['inversa-source',0],['inversa-inverted',1],['inversa-split',2],['inversa-spatial',3]];
+for(const [id,v] of inverseViews)$(id).onclick=()=>{if(active.id!=='inversa')return;s.display=v;renderUI();invalidate()};
+$('inversa-center').onclick=()=>{if(active.id!=='inversa')return;s.poleMode=1;renderUI();invalidate();status('Inversion pole is the selected sphere’s center.')};
+$('inversa-surface').onclick=()=>{if(active.id!=='inversa')return;s.poleMode=2;renderUI();invalidate();status('Inversion pole is on the selected sphere: that sphere maps to a plane.')};
+$('inversa-next').onclick=()=>{if(active.id!=='inversa')return;s.focus=(Math.min(s.focus,invPacking(s).length-1)+1)%invPacking(s).length;s.poleMode=1;renderUI();invalidate();status('Another sphere is now the center.')};
 $('random').onclick=()=>variation(false);$('mutate').onclick=()=>variation(true);
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('shell').requestFullscreen)await $('shell').requestFullscreen();else status('Fullscreen is unavailable on this browser.')}catch{status('Fullscreen is unavailable on this browser.')}};
 const download=(blob,filename)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
@@ -1583,11 +1817,12 @@ $('record').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.sto
  if(!canvas.captureStream||!window.MediaRecorder)return status('Recording is not supported in this browser; PNG still works.');
  const candidates=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=candidates.find(x=>MediaRecorder.isTypeSupported(x));
  let stream;const recordedMode=active.id;try{stream=canvas.captureStream(30);recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:7000000}:{videoBitsPerSecond:7000000});recordChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';if(recordChunks.length)download(new Blob(recordChunks,{type}),'cusan-'+recordedMode+'-'+stamp()+'.'+(type.includes('mp4')?'mp4':'webm'));stream.getTracks().forEach(t=>t.stop());$('record').textContent='● Record';$('record').classList.remove('recording');status('Recording finished.');recorder=null};recorder.onerror=()=>{status('Recording error.');if(recorder&&recorder.state==='recording')recorder.stop()};recorder.start(500);if(!playing){playing=true;updatePlay();invalidate()}$('record').textContent='■ Stop';$('record').classList.add('recording');status('Recording canvas — press Stop to save.')}catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;status('Could not start the recording.')}};
-let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};pointer.possibility=active.id==='posse'&&!pointer.lens;pointer.globi=active.id==='globi'&&!pointer.lens;canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e);else if(pointer.possibility)possePointer(e);else if(pointer.globi)globiAim(e)});
-canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}if(pointer.possibility){possePointer(e);return}if(pointer.globi){globiAim(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.id===e.pointerId&&pointer.globi&&active.id==='globi'){globiAim(e);globiThrow()}pointer=null});for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(pointer?.globi){globiGame.dragging=false;invalidate()}pointer=null});
+let pointer=null;canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lens:berylByMode[active.id].enabled&&berylByMode[active.id].move};pointer.possibility=active.id==='posse'&&!pointer.lens;pointer.globi=active.id==='globi'&&!pointer.lens;pointer.inversa=active.id==='inversa'&&!pointer.lens&&(s.display===0||s.display===2);canvas.setPointerCapture(e.pointerId);if(pointer.lens)berylPointer(e);else if(pointer.possibility)possePointer(e);else if(pointer.globi)globiAim(e);else if(pointer.inversa)inversePointer(e)});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;if(pointer.lens){if(berylByMode[active.id].enabled)berylPointer(e);return}if(pointer.possibility){possePointer(e);return}if(pointer.globi){globiAim(e);return}if(pointer.inversa){inversePointer(e);return}s.yaw+= (e.clientX-pointer.x)*.006;s.pitch=clamp(s.pitch+(e.clientY-pointer.y)*.006,-Math.PI,Math.PI);pointer.x=e.clientX;pointer.y=e.clientY;invalidate()});canvas.addEventListener('pointerup',e=>{if(pointer&&pointer.id===e.pointerId&&pointer.globi&&active.id==='globi'){globiAim(e);globiThrow()}pointer=null});for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(pointer?.globi){globiGame.dragging=false;invalidate()}pointer=null});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;invalidate()}});if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){last=0;invalidate()}}, {threshold:0.01}).observe(canvas);
 if(ctx){new ResizeObserver(resize).observe(canvas);resize()}else $('fallback').hidden=false;
 renderUI();startLoop();
+
 
 
 
